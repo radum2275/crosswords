@@ -1,0 +1,326 @@
+[
+    {
+        "answer": "CRANE",
+        "senses": [
+            "wading bird",
+            "construction lifting machine",
+            "to stretch one's neck"
+        ],
+        "status": "OK",
+        "clues": [
+            "Heavy lifter with a long neck",
+            "Bird watcher's move?",
+            "Courage writer?"
+        ],
+        "solutions": [
+            {
+                "clue": "Heavy lifter with a long neck",
+                "prediction": "CRANE",
+                "correct": true
+            },
+            {
+                "clue": "Bird watcher's move?",
+                "prediction": "CRANE",
+                "correct": true
+            },
+            {
+                "clue": "Courage writer?",
+                "prediction": "CRANE",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "answer": "POUND",
+        "senses": [
+            "British currency",
+            "unit of weight",
+            "animal shelter",
+            "to hit repeatedly"
+        ],
+        "status": "OK",
+        "clues": [
+            "Pen for dogs?",
+            "Star's neighbor on a phone",
+            "Sterling unit?"
+        ],
+        "solutions": [
+            {
+                "clue": "Pen for dogs?",
+                "prediction": "POUND",
+                "correct": true
+            },
+            {
+                "clue": "Star's neighbor on a phone",
+                "prediction": "POUND",
+                "correct": true
+            },
+            {
+                "clue": "Sterling unit?",
+                "prediction": "OUNCE",
+                "correct": false
+            }
+        ]
+    },
+    {
+        "answer": "SPRING",
+        "senses": [
+            "season",
+            "metal coil",
+            "natural water source",
+            "to leap"
+        ],
+        "status": "OK",
+        "clues": [
+            "Fall's counterpart?",
+            "Get out of the joint?",
+            "Bed bouncer?"
+        ],
+        "solutions": [
+            {
+                "clue": "Fall's counterpart?",
+                "prediction": "SPRING",
+                "correct": true
+            },
+            {
+                "clue": "Get out of the joint?",
+                "prediction": "ESCAPE",
+                "correct": false
+            },
+            {
+                "clue": "Bed bouncer?",
+                "prediction": "SPRING",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "answer": "BARK",
+        "senses": [
+            "dog's sound",
+            "tree's outer layer",
+            "sailing ship"
+        ],
+        "status": "OK",
+        "clues": [
+            "Trunk covering?",
+            "Pound sound?",
+            "Drill sergeant's delivery?"
+        ],
+        "solutions": [
+            {
+                "clue": "Trunk covering?",
+                "prediction": "BARK",
+                "correct": true
+            },
+            {
+                "clue": "Pound sound?",
+                "prediction": "WOOF",
+                "correct": false
+            },
+            {
+                "clue": "Drill sergeant's delivery?",
+                "prediction": "BARK",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "answer": "ORGAN",
+        "senses": [
+            "musical instrument",
+            "body part",
+            "official publication of a party"
+        ],
+        "status": "OK",
+        "clues": [
+            "Part played in church?",
+            "Paper with a party line?",
+            "It has stops but no stations"
+        ],
+        "solutions": [
+            {
+                "clue": "Part played in church?",
+                "prediction": "ORGAN",
+                "correct": true
+            },
+            {
+                "clue": "Paper with a party line?",
+                "prediction": "ORGAN",
+                "correct": true
+            },
+            {
+                "clue": "It has stops but no stations",
+                "prediction": "ORGAN",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "answer": "STAGE",
+        "senses": [
+            "theater platform",
+            "phase",
+            "to put on a performance"
+        ],
+        "status": "OK",
+        "clues": [
+            "It has wings but can't fly",
+            "Leg of a tour?",
+            "Put on, but not as clothes?"
+        ],
+        "solutions": [
+            {
+                "clue": "It has wings but can't fly",
+                "prediction": "STAGE",
+                "correct": true
+            },
+            {
+                "clue": "Leg of a tour?",
+                "prediction": "ETAPE",
+                "correct": false
+            },
+            {
+                "clue": "Put on, but not as clothes?",
+                "prediction": "STAGE",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "answer": "CHEST",
+        "senses": [
+            "torso",
+            "storage box"
+        ],
+        "status": "OK",
+        "clues": [
+            "Place to get things off?",
+            "Trunk, or part of one?",
+            "Holder of drawers?"
+        ],
+        "solutions": [
+            {
+                "clue": "Place to get things off?",
+                "prediction": "CHEST",
+                "correct": true
+            },
+            {
+                "clue": "Trunk, or part of one?",
+                "prediction": "CHEST",
+                "correct": true
+            },
+            {
+                "clue": "Holder of drawers?",
+                "prediction": "CHEST",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "answer": "DATE",
+        "senses": [
+            "calendar day",
+            "palm fruit",
+            "romantic outing"
+        ],
+        "status": "OK",
+        "clues": [
+            "One may be stood up",
+            "Grower on palms?",
+            "Something fixed for a wedding?"
+        ],
+        "solutions": [
+            {
+                "clue": "One may be stood up",
+                "prediction": "DATE",
+                "correct": true
+            },
+            {
+                "clue": "Grower on palms?",
+                "prediction": "WART",
+                "correct": false
+            },
+            {
+                "clue": "Something fixed for a wedding?",
+                "prediction": "DATE",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "answer": "FLOWER",
+        "senses": [
+            "blossom",
+            "something that flows, e.g. a river"
+        ],
+        "status": "OK",
+        "clues": [
+            "Bank runner?",
+            "Rose, for one?",
+            "Pick of the bunch"
+        ],
+        "solutions": [
+            {
+                "clue": "Bank runner?",
+                "prediction": "STREAM",
+                "correct": false
+            },
+            {
+                "clue": "Rose, for one?",
+                "prediction": "ROCKER",
+                "correct": false
+            },
+            {
+                "clue": "Pick of the bunch",
+                "prediction": "BANANA",
+                "correct": false
+            }
+        ]
+    },
+    {
+        "answer": "NUMBER",
+        "senses": [
+            "figure",
+            "song in a show",
+            "more numb"
+        ],
+        "status": "OK",
+        "clues": [
+            "Ether, for one?",
+            "Show stopper, perhaps",
+            "Little black dress, e.g."
+        ],
+        "solutions": [
+            {
+                "clue": "Ether, for one?",
+                "prediction": "NUMBER",
+                "correct": true
+            },
+            {
+                "clue": "Show stopper, perhaps",
+                "prediction": "CENSOR",
+                "correct": false
+            },
+            {
+                "clue": "Little black dress, e.g.",
+                "prediction": "STAPLE",
+                "correct": false
+            }
+        ]
+    },
+    {
+        "generator": "claude-opus-5-5",
+        "num_answers": 10,
+        "num_ok": 10,
+        "num_clues": 30,
+        "clue_words_mean": 3.7666666666666666,
+        "max_clue_words": 6,
+        "within_word_limit": 1.0,
+        "answer_leaks": 0,
+        "complete_sets": 10,
+        "solver": "gpt-6-astra",
+        "solve_rate": 0.6666666666666666,
+        "answers_solved_by_any_clue": 9
+    }
+]

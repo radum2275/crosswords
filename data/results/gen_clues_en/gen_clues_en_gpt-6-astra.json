@@ -1,0 +1,326 @@
+[
+    {
+        "answer": "CRANE",
+        "senses": [
+            "wading bird",
+            "construction lifting machine",
+            "to stretch one's neck"
+        ],
+        "status": "OK",
+        "clues": [
+            "Building site's pickup artist?",
+            "Flier sometimes made of stationery?",
+            "Stick one's neck out?"
+        ],
+        "solutions": [
+            {
+                "clue": "Building site's pickup artist?",
+                "prediction": "CRANE",
+                "correct": true
+            },
+            {
+                "clue": "Flier sometimes made of stationery?",
+                "prediction": "PLANE",
+                "correct": false
+            },
+            {
+                "clue": "Stick one's neck out?",
+                "prediction": "CRANE",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "answer": "POUND",
+        "senses": [
+            "British currency",
+            "unit of weight",
+            "animal shelter",
+            "to hit repeatedly"
+        ],
+        "status": "OK",
+        "clues": [
+            "Tender with a royal face?",
+            "Where strays serve time?",
+            "Play with a heavy hand?"
+        ],
+        "solutions": [
+            {
+                "clue": "Tender with a royal face?",
+                "prediction": "COINS",
+                "correct": false
+            },
+            {
+                "clue": "Where strays serve time?",
+                "prediction": "POUND",
+                "correct": true
+            },
+            {
+                "clue": "Play with a heavy hand?",
+                "prediction": "POUND",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "answer": "SPRING",
+        "senses": [
+            "season",
+            "metal coil",
+            "natural water source",
+            "to leap"
+        ],
+        "status": "OK",
+        "clues": [
+            "March's final destination?",
+            "Energy saver in bed?",
+            "A run's starting point?"
+        ],
+        "solutions": [
+            {
+                "clue": "March's final destination?",
+                "prediction": "HEAVEN",
+                "correct": false
+            },
+            {
+                "clue": "Energy saver in bed?",
+                "prediction": "LOAFER",
+                "correct": false
+            },
+            {
+                "clue": "A run's starting point?",
+                "prediction": "SOURCE",
+                "correct": false
+            }
+        ]
+    },
+    {
+        "answer": "BARK",
+        "senses": [
+            "dog's sound",
+            "tree's outer layer",
+            "sailing ship"
+        ],
+        "status": "OK",
+        "clues": [
+            "Lab report?",
+            "Trunk covering?",
+            "Old salt's wind instrument?"
+        ],
+        "solutions": [
+            {
+                "clue": "Lab report?",
+                "prediction": "BARK",
+                "correct": true
+            },
+            {
+                "clue": "Trunk covering?",
+                "prediction": "BARK",
+                "correct": true
+            },
+            {
+                "clue": "Old salt's wind instrument?",
+                "prediction": "SAIL",
+                "correct": false
+            }
+        ]
+    },
+    {
+        "answer": "ORGAN",
+        "senses": [
+            "musical instrument",
+            "body part",
+            "official publication of a party"
+        ],
+        "status": "OK",
+        "clues": [
+            "Mass music maker?",
+            "Subject of an internal investigation?",
+            "Party lines carrier?"
+        ],
+        "solutions": [
+            {
+                "clue": "Mass music maker?",
+                "prediction": "ORGAN",
+                "correct": true
+            },
+            {
+                "clue": "Subject of an internal investigation?",
+                "prediction": "COLON",
+                "correct": false
+            },
+            {
+                "clue": "Party lines carrier?",
+                "prediction": "STRAW",
+                "correct": false
+            }
+        ]
+    },
+    {
+        "answer": "STAGE",
+        "senses": [
+            "theater platform",
+            "phase",
+            "to put on a performance"
+        ],
+        "status": "OK",
+        "clues": [
+            "Where a company makes a scene?",
+            "Slide presentation site?",
+            "One fired before being let go?"
+        ],
+        "solutions": [
+            {
+                "clue": "Where a company makes a scene?",
+                "prediction": "STAGE",
+                "correct": true
+            },
+            {
+                "clue": "Slide presentation site?",
+                "prediction": "STAGE",
+                "correct": true
+            },
+            {
+                "clue": "One fired before being let go?",
+                "prediction": "BRICK",
+                "correct": false
+            }
+        ]
+    },
+    {
+        "answer": "CHEST",
+        "senses": [
+            "torso",
+            "storage box"
+        ],
+        "status": "OK",
+        "clues": [
+            "Place to get things off?",
+            "Holder of buried capital?",
+            "Housing for boxers?"
+        ],
+        "solutions": [
+            {
+                "clue": "Place to get things off?",
+                "prediction": "CHEST",
+                "correct": true
+            },
+            {
+                "clue": "Holder of buried capital?",
+                "prediction": "CHEST",
+                "correct": true
+            },
+            {
+                "clue": "Housing for boxers?",
+                "prediction": "CRATE",
+                "correct": false
+            }
+        ]
+    },
+    {
+        "answer": "DATE",
+        "senses": [
+            "calendar day",
+            "palm fruit",
+            "romantic outing"
+        ],
+        "status": "OK",
+        "clues": [
+            "Sweet palm offering?",
+            "Figure in a history book?",
+            "Evening company?"
+        ],
+        "solutions": [
+            {
+                "clue": "Sweet palm offering?",
+                "prediction": "DATE",
+                "correct": true
+            },
+            {
+                "clue": "Figure in a history book?",
+                "prediction": "DATE",
+                "correct": true
+            },
+            {
+                "clue": "Evening company?",
+                "prediction": "ADAM",
+                "correct": false
+            }
+        ]
+    },
+    {
+        "answer": "FLOWER",
+        "senses": [
+            "blossom",
+            "something that flows, e.g. a river"
+        ],
+        "status": "OK",
+        "clues": [
+            "Bed occupant opening up?",
+            "Bee's field office?",
+            "Buttonhole filling?"
+        ],
+        "solutions": [
+            {
+                "clue": "Bed occupant opening up?",
+                "prediction": "FLOWER",
+                "correct": true
+            },
+            {
+                "clue": "Bee's field office?",
+                "prediction": "FLOWER",
+                "correct": true
+            },
+            {
+                "clue": "Buttonhole filling?",
+                "prediction": "FLOWER",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "answer": "NUMBER",
+        "senses": [
+            "figure",
+            "song in a show",
+            "more numb"
+        ],
+        "status": "OK",
+        "clues": [
+            "One, for one?",
+            "Something you might break into?",
+            "One making you feel nothing?"
+        ],
+        "solutions": [
+            {
+                "clue": "One, for one?",
+                "prediction": "SINGLE",
+                "correct": false
+            },
+            {
+                "clue": "Something you might break into?",
+                "prediction": "GALLOP",
+                "correct": false
+            },
+            {
+                "clue": "One making you feel nothing?",
+                "prediction": "NUMBER",
+                "correct": true
+            }
+        ]
+    },
+    {
+        "generator": "gpt-6-astra",
+        "num_answers": 10,
+        "num_ok": 10,
+        "num_clues": 30,
+        "clue_words_mean": 3.8666666666666667,
+        "max_clue_words": 6,
+        "within_word_limit": 1.0,
+        "answer_leaks": 0,
+        "complete_sets": 10,
+        "solver": "claude-opus-5-5",
+        "solve_rate": 0.5666666666666667,
+        "answers_solved_by_any_clue": 9
+    }
+]

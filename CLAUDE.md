@@ -165,6 +165,28 @@ python src/crosswords/gen_clues_ro.py --model_id claude-opus-5-5 --prompt icl \
 - Results for `claude-opus-5-5` and `gpt-6-astra` are in `data/results/gen_clues/`: 20/20 items each, all clues within 6 words, no leakage. BERTScore against a single reference clue says little about wordplay quality, so read the clues.
 - mellea 0.8.0 gotcha when probing a model by hand: `ainstruct(..., strategy=None)` returns an **uncomputed** thunk, so `str(out)` is `''`. Pass `await_result=True`. The scripts are unaffected because a sampling strategy always awaits.
 
+### English prototype (`gen_clues_en.py`)
+
+English counterpart of the reverse task, on 10 hand-picked polysemous answers
+(`data/gen_clues/en_prototype_10.json`: CRANE, POUND, SPRING, BARK, ORGAN, STAGE, CHEST, DATE, FLOWER,
+NUMBER, each with its `senses` for reference — not shown to the model). It reuses
+`parse_clues_response`/`validate_clues_response` from `gen_clues_ro.py`, but has its own prompts:
+`INSTRUCTION_GEN_EN` (few-shot with classic misdirection clues for answers outside the set, e.g. "Bar
+order?" → SUBPOENA) and `INSTRUCTION_SOLVE_EN`.
+
+```bash
+PYTHONPATH=src python src/crosswords/gen_clues_en.py --model_id claude-opus-5-5 --solver_model_id gpt-6-astra
+```
+
+- The rules (clue count, `--max_clue_words`, distinct clues, no answer leak) are enforced with `RepairTemplateStrategy`.
+  `leaks_answer` matches the whole answer or simple inflections (`-s/-ed/-ing/-er`) per word, because the
+  Romanian 5-letter stem check is wrong for 4-letter answers.
+- There is no reference clue, so there is no BERTScore. Instead, `--solver_model_id` blind-solves each clue
+  (clue plus length only) and the summary reports `solve_rate`. Use a *different* model from the generator. A low
+  rate can mean a broken clue *or* good misdirection, so read the failures. `--solve_only` re-solves an
+  existing output file.
+- Output: `data/results/gen_clues_en/gen_clues_en_{model}.json`, with the summary as the last element.
+
 Runner: `run_gen_clues.sh <model_id> <dataset_type> [num_candidates] [num_samples]` sweeps `--num_hints` over `0 1 2`. Like the other runners it hardcodes `/home/radu/...` paths and uses `./timeout`, so it is author-machine-specific.
 
 ## User-study rationale experiment
