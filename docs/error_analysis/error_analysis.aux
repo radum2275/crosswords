@@ -1,0 +1,79 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Setup and rescoring}{1}{section.1}\protected@file@percent }
+\newlabel{sec:setup}{{1}{1}{Setup and rescoring}{section.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Items.}{1}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Conditions.}{1}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{A Romanian base model.}{1}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Diacritic-insensitive scoring.}{2}{section*.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Accuracy (\%, diacritic-insensitive) on the common item sets. Best per column in bold. Len = length hint; Tr.\ = translate (v5). 95\% bootstrap intervals are at most $\pm 1.8$ points on \textsc  {PolyCross}{} and $\pm 3.0$ on \textsc  {ThemCross}{}.}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:accuracy}{{1}{2}{Accuracy (\%, diacritic-insensitive) on the common item sets. Best per column in bold. Len = length hint; Tr.\ = translate (v5). 95\% bootstrap intervals are at most $\pm 1.8$ points on \poly {} and $\pm 3.0$ on \them {}}{table.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Effect of rescoring.}{2}{section*.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Accuracy along the hint ladder (v1, v2, v3 $k{=}1..4$). Solid: diacritic-insensitive; dashed: strict. The gap between the two lines is the diacritic penalty; it is widest for gpt-oss-120B.}}{2}{figure.1}\protected@file@percent }
+\newlabel{fig:ladder}{{1}{2}{Accuracy along the hint ladder (v1, v2, v3 $k{=}1..4$). Solid: diacritic-insensitive; dashed: strict. The gap between the two lines is the diacritic penalty; it is widest for gpt-oss-120B}{figure.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}How much of the answer does the hint give away?}{3}{section.2}\protected@file@percent }
+\newlabel{sec:hints}{{2}{3}{How much of the answer does the hint give away?}{section.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Fully revealed answers.}{3}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Informative-hint accuracy.}{3}{section*.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces v3 accuracy by how many answer letters the hint leaves hidden. The ``fully revealed'' panel only exists for $k\ge 3$ because all answers have at least three letters.}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:strata}{{2}{3}{v3 accuracy by how many answer letters the hint leaves hidden. The ``fully revealed'' panel only exists for $k\ge 3$ because all answers have at least three letters}{figure.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{How constraining is the hint?}{3}{section*.8}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces v3 accuracy (\%) by the number of letters the hint leaves hidden. Gray: share of items in the stratum at each $k$.}}{4}{table.2}\protected@file@percent }
+\newlabel{tab:strata}{{2}{4}{v3 accuracy (\%) by the number of letters the hint leaves hidden. Gray: share of items in the stratum at each $k$}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces v3 accuracy against the number of crossword-vocabulary words consistent with the hint.}}{4}{figure.3}\protected@file@percent }
+\newlabel{fig:candidates}{{3}{4}{v3 accuracy against the number of crossword-vocabulary words consistent with the hint}{figure.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Answer length.}{4}{section*.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Accuracy (\%) by answer length and hint level for the two strongest models. Dotted cells: the hint contains the whole answer.}}{5}{figure.4}\protected@file@percent }
+\newlabel{fig:heatmap}{{4}{5}{Accuracy (\%) by answer length and hint level for the two strongest models. Dotted cells: the hint contains the whole answer}{figure.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}What kinds of errors remain?}{5}{section.3}\protected@file@percent }
+\newlabel{sec:errors}{{3}{5}{What kinds of errors remain?}{section.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Hint violations dominate for the weaker models.}{5}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The stronger models fail on meaning, not on form.}{5}{section*.11}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Share of all items that are correct or fall into each error category, per model and hint level.}}{6}{figure.5}\protected@file@percent }
+\newlabel{fig:errors}{{5}{6}{Share of all items that are correct or fall into each error category, per model and hint level}{figure.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Difficulty across models and hint levels}{6}{section.4}\protected@file@percent }
+\newlabel{sec:difficulty}{{4}{6}{Difficulty across models and hint levels}{section.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Agreement.}{6}{section*.12}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Share of items solved by none, some or all of the models, per hint level (v1--v3).}}{6}{figure.6}\protected@file@percent }
+\newlabel{fig:agreement}{{6}{6}{Share of items solved by none, some or all of the models, per hint level (v1--v3)}{figure.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{When is an item first solved?}{6}{section*.13}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces The hint level at which each item is first solved (\% of items), items never solved, and items solved at some level but missed at a larger one.}}{7}{table.3}\protected@file@percent }
+\newlabel{tab:progression}{{3}{7}{The hint level at which each item is first solved (\% of items), items never solved, and items solved at some level but missed at a larger one}{table.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Prompting strategies revisited}{7}{section.5}\protected@file@percent }
+\newlabel{sec:prompts}{{5}{7}{Prompting strategies revisited}{section.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Chain-of-thought (v4 vs.\ v3).}{7}{section*.14}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Accuracy difference v4 $-$ v3 (points). $^{*}$: exact McNemar $p<0.01$.}}{7}{table.4}\protected@file@percent }
+\newlabel{tab:cot}{{4}{7}{Accuracy difference v4 $-$ v3 (points). $^{*}$: exact McNemar $p<0.01$}{table.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Translation (v5 vs.\ v2).}{7}{section*.15}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Translate (v5) vs.\ length hint (v2), \%. No ans.: empty or unparseable. OOV (out of vocabulary): answered with a word that is not an answer anywhere in either full corpus (an over-estimate because of inflected forms; compare columns rather than read absolute values). Len.\ ok: answer has the given length.}}{8}{table.5}\protected@file@percent }
+\newlabel{tab:translation}{{5}{8}{Translate (v5) vs.\ length hint (v2), \%. No ans.: empty or unparseable. OOV (out of vocabulary): answered with a word that is not an answer anywhere in either full corpus (an over-estimate because of inflected forms; compare columns rather than read absolute values). Len.\ ok: answer has the given length}{table.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Takeaways}{8}{section.6}\protected@file@percent }
+\newlabel{sec:takeaways}{{6}{8}{Takeaways}{section.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Additional tables}{9}{appendix.A}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Strict accuracy (\%, case-insensitive exact match, diacritics count), as in the original analysis but on the common item sets.}}{9}{table.6}\protected@file@percent }
+\newlabel{tab:strict}{{6}{9}{Strict accuracy (\%, case-insensitive exact match, diacritics count), as in the original analysis but on the common item sets}{table.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Change from rescoring: diacritic-insensitive minus strict accuracy (points).}}{9}{table.7}\protected@file@percent }
+\newlabel{tab:delta}{{7}{9}{Change from rescoring: diacritic-insensitive minus strict accuracy (points)}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces The open models on \textsc  {PolyCross}{}: full corpus (their original runs) vs.\ the 3000-item sample. The Llama $k{=}4$ run exists only on the sample.}}{10}{table.8}\protected@file@percent }
+\newlabel{tab:continuity}{{8}{10}{The open models on \poly {}: full corpus (their original runs) vs.\ the 3000-item sample. The Llama $k{=}4$ run exists only on the sample}{table.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Hint compliance among answered items (\%): answer has the given length (v2--v5), and the given length and prefix (v3/v4).}}{10}{table.9}\protected@file@percent }
+\newlabel{tab:compliance}{{9}{10}{Hint compliance among answered items (\%): answer has the given length (v2--v5), and the given length and prefix (v3/v4)}{table.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Wrong answers at v3 $k{=}2$ on \textsc  {PolyCross}{}, sampled at random per error category.}}{11}{table.10}\protected@file@percent }
+\newlabel{tab:examples}{{10}{11}{Wrong answers at v3 $k{=}2$ on \poly {}, sampled at random per error category}{table.10}{}}
+\gdef \@abspage@last{11}
