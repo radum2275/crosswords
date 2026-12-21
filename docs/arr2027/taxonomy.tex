@@ -1,0 +1,118 @@
+% Clue-type taxonomy for the PolyCross benchmark (standalone).
+% Build: pdflatex taxonomy.tex   (or latexmk -pdf taxonomy.tex)
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage[a4paper,margin=1.8cm,top=1.5cm,bottom=1.6cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\definecolor{grouprow}{HTML}{EEF3FB}
+\newcommand{\lab}[1]{\textsf{\small\bfseries #1}}
+\newcommand{\clue}[1]{\textit{#1}}
+\newcommand{\ans}[1]{\textsc{\MakeLowercase{#1}}}
+\newcommand{\gloss}[1]{{\small\color{black!70}(#1)}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+
+\begin{document}
+\begin{center}{\LARGE A Taxonomy of PolyCross Clue Types}\end{center}
+\vspace{0.3em}
+
+\noindent
+Each (clue, answer) pair receives exactly one label that describes \emph{how} the clue leads to the answer.
+The labels fall into two groups. The \emph{hidden-meaning} labels (\lab{POLY\_WORD}, \lab{POLY\_PHRASE})
+mark polysemantic clues: the obvious (surface) reading points the solver in a wrong direction, and a less
+obvious sense of a word or phrase in the clue leads to the answer.
+The other five labels have no such switch. Table~\ref{tab:taxonomy} gives the definition of each label, an example from the
+corpus and its frequency in the 3{,}000-clue PolyCross sample.
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}L{2.5cm} Y L{6.4cm} r@{}}
+\toprule
+\textbf{Label} & \textbf{Definition} & \textbf{Example (clue $\rightarrow$ answer)} & \textbf{n (\%)} \\
+\midrule
+\rowcolor{grouprow}\multicolumn{4}{@{}l}{\textbf{Hidden meaning (polysemy)}} \\
+\lab{POLY\_WORD} &
+One or more individual words of the clue are used in a less obvious sense: polysemy, homonymy, a common word
+that is also a name, or a word re-analysed through derivation. &
+\clue{Timpul negativ} $\rightarrow$ \ans{GEROS}
+\gloss{read as ``negative time'', but \clue{timp} also means ``weather'', and sub-zero weather is
+\clue{geros}, ``frosty''} &
+987 (32.9) \\
+\lab{POLY\_PHRASE} &
+The second meaning lives in a multi-word unit: an idiom or fixed expression read literally (or a literal
+phrase read as an idiom), or a phrase structure that allows a second parse (attachment, scope, role of the
+words). &
+\clue{Pierduți din vedere} $\rightarrow$ \ans{ORBI}
+\gloss{the idiom means ``forgotten, neglected''; read literally, ``those who lost their sight'' are
+\clue{orbi}, ``the blind''} &
+339 (11.3) \\
+\rowcolor{grouprow}\multicolumn{4}{@{}l}{\textbf{No hidden meaning}} \\
+\lab{DIRECT} &
+A plain definition: the obvious reading of the clue already leads to the answer. &
+\clue{A se deplasa prin apa} $\rightarrow$ \ans{INOTA}
+\gloss{``to move through water'' is \clue{a înota}, ``to swim''} &
+520 (17.3) \\
+\lab{INDIRECT} &
+Oblique (periphrasis, metaphor, example, association, riddle), but no word or phrase of the clue switches
+between two senses. The difficulty is vagueness, not double meaning. &
+\clue{A comunica de la mare distanță} $\rightarrow$ \ans{TIPA}
+\gloss{``to communicate over a great distance'' suggests telephones, but the answer is \clue{a țipa},
+``to shout''} &
+537 (17.9) \\
+\lab{WORDPLAY} &
+The answer is obtained by manipulating letters or word forms of the clue (hidden word, reversal,
+first/last/middle letters, half of a word, letters removed). Often marked by ``!''. &
+\clue{Introducere în ergonomie!} $\rightarrow$ \ans{ERG}
+\gloss{the ``introduction'' to the word \clue{ergonomie} is its first letters} &
+89 (3.0) \\
+\lab{FRAGMENT} &
+The answer is not a standalone word (a piece of a word or phrase, a prefix, a truncated form), and the clue
+defines the larger unit or only part of it. &
+\clue{Praf de îndulcit} $\rightarrow$ \ans{TOS}
+\gloss{``sweetening powder'' points to \clue{zahăr tos}, ``granulated sugar''; the answer is only its second word} &
+12 (0.4) \\
+\lab{UNCLEAR} &
+The link from the clue to the answer cannot be reconstructed, or the pair looks erroneous. &
+\clue{Un punct central} $\rightarrow$ \ans{ORI}
+\gloss{``a central point''; no plausible sense or letter link to \clue{ori}, ``or / times''} &
+29 (1.0) \\
+\midrule
+\multicolumn{3}{@{}l}{No majority label (tie between labellers)} & 487 (16.2) \\
+\bottomrule
+\end{tabularx}
+\caption{The seven clue types. Counts are the majority label of four LLM labellers (DeepSeek-V4.1, GLM-5.3,
+Muse-Spark, Nemotron-3-Ultra) on the 3{,}000 clues of the PolyCross sample; percentages are of all
+3{,}000 clues. Answers are shown as in the corpus, without diacritics.}
+\label{tab:taxonomy}
+\end{table}
+
+\paragraph{Labelling rules.}
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
+  \item The clue is judged as written. Markers such as ``(pl.)'', ``(sg.)'', ``(fem.)'' or ``(2 cuv.)'' are
+        grammatical hints, not wordplay.
+  \item A hidden-meaning label requires a \emph{pivot}: the exact word(s) of the clue that carry the hidden
+        sense, copied verbatim. A label whose pivot does not occur in the clue (ignoring diacritics) is
+        rejected. If no pivot can be named, the pair is not \lab{POLY\_*}. The labeller also states the
+        surface sense and the intended sense of the pivot.
+  \item \lab{POLY\_WORD} is preferred when a single word carries the switch; \lab{POLY\_PHRASE} when the
+        switch needs a multi-word unit.
+\end{itemize}
+
+\paragraph{Binary view.}
+For the analyses we collapse the taxonomy to a single question: does the clue hide a second meaning? A clue
+counts as \emph{hidden meaning} when at least two of three labellers (DeepSeek-V4.1, GLM-5.3, Muse-Spark)
+assign \lab{POLY\_WORD} or \lab{POLY\_PHRASE}. It counts as \emph{no hidden meaning} when at most one
+does, unless the majority label is \lab{WORDPLAY}, \lab{FRAGMENT} or \lab{UNCLEAR}; those clues are set
+aside.
+
+\end{document}

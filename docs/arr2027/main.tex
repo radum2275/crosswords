@@ -1,0 +1,1162 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[review]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[most]{tcolorbox}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+% --------------------------------------------------------------------------
+% Macros
+\newcommand{\poly}{\textsc{PolyCross}}
+\newcommand{\them}{\textsc{ThemCross}}
+
+% Prompt boxes in the appendix
+\newtcolorbox{promptbox}{
+  enhanced,
+  colback=gray!4, colframe=gray!60,
+  boxrule=0.5pt, arc=1pt,
+  left=4pt, right=4pt, top=3pt, bottom=3pt,
+  fonttitle=\small\bfseries, title={Prompt Template},
+  fontupper=\small
+}
+\newcommand{\ph}[1]{\textit{\textless #1\textgreater}}  % prompt placeholder
+\newcommand{\json}[1]{\texttt{\small #1}}
+\newcommand{\fence}{\textasciigrave\textasciigrave\textasciigrave}
+
+% --------------------------------------------------------------------------
+\title{\poly: A Benchmark for Identifying Hidden Meanings in Short Phrases with LLMs}
+
+% Author information is hidden in review mode.
+\author{First Author \\
+  Affiliation / Address line 1 \\
+  \texttt{email@domain} \\\And
+  Second Author \\
+  Affiliation / Address line 1 \\
+  \texttt{email@domain} \\}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Identifying hidden meanings in short text snippets is a challenging task with applications in word
+puzzles. In this work we investigate the capacity of large language models (LLMs) to identify concealed
+meanings in short phrases, provide rationales for the existence of meanings identified, and translate
+phrases with multiple meanings into another language. For the empirical evaluation we introduce \poly,
+a benchmark dataset built from a special class of crosswords clues in Romanian which we call
+polysemantic clues. Each such clue carries multiple meanings, including a subtle meaning that leads to
+the actual crosswords solution. The baseline is \them, a dataset of general-knowledge Romanian
+crosswords clues with no hidden meanings. We use the two data sets to evaluate several LLMs (GPT-OSS,
+LLaMA, Granite, Claude and LLMic) with progressively stronger hints about solutions. We assess LLM
+accuracy of finding crosswords solutions and the quality of LLM rationales to explain their solutions.
+Our results show that the performance of the LLMs evaluated is substantially lower on polysemantic
+clues (\poly) than on the baseline set (\them). To test whether this gap is due to the clues rather than
+to the answers, we audit the clue types in \poly{} and build a matched control in which every clue is
+replaced by a direct definition of the same answer. Across seven further open-weight LLMs, accuracy with
+a length hint rises from 9\% on the original clues to 55\% on the direct ones, and clues that hide a
+second meaning gain about 11 percentage points more than the others. Hidden meanings thus make clues
+harder beyond the terse crossword style. This highlights an important gap in current LLM capabilities
+and establishes \poly{} as a benchmark to measure future progress on this problem.
+\end{abstract}
+
+% ==========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+The ability to discover a hidden meaning in a short phrase, in addition to a more obvious, common
+meaning, is important in crosswords puzzles, a widely used form of entertainment around the world.
+Crosswords puzzles often employ subtle plays on words that can add an entirely new meaning to a clue.
+Addressing such challenges is a non-trivial task for human users, requiring not only effort but also
+specialised skills and experience.
+
+In this work we investigate the ability of large language models (LLMs) to accurately discover hidden
+meanings in short phrases, such as crosswords clues in the Romanian language. Specifically, we measure
+their ability to find the solution to a clue with a hidden meaning, to give an accurate rationale for
+why the clue matches the solution, and to translate clues with multiple meanings in such a way that
+multiple meanings are preserved in the translation.
+
+To perform our LLM evaluation we introduce \poly, a benchmark dataset for LLM evaluation that consists
+of a special type of crosswords clues and their solutions. The structure (clue, solution) of each
+record makes our dataset akin to question-answering datasets from the literature. However, compared to
+typical question answering datasets, \poly{} clues have multiple meanings each. The meaning that leads
+to the solution is meant to be more subtle, more difficult to discover compared to others. For
+instance, a \poly{} clue often has two meanings, one more obvious, but unrelated to the solution, and
+one more subtle, which leads to the solution. We call these polysemantic
+clues\footnote{In this work, we simply use the term ``polysemantic'' to characterize a word or phrase
+with multiple meanings or interpretations. Finer distinctions, such as polysemy versus homonymy, well
+established in the linguistic literature, are beyond the scope of our work.} and we call puzzles with
+such clues polysemantic crosswords puzzles.
+
+As an example of a polysemantic clue consider the clue ``exponent of the industrial revolution'' with
+the solution ROTOR. The clue leads the user into thinking of a historical period, the industrial
+revolution. However, to arrive at the correct solution ROTOR, the word revolution should be understood
+to mean a physical rotation rather than a historical period. Since a rotor is a rotating part, often as
+part of an industrial machinery, the solution is, indeed, ROTOR.
+
+While polysemy is present in additional types of datasets in the literature, such as crosswords cryptic
+clues \citep{friedlander2016grounded} and puns \citep{delabastita2016traductio,su2025pun}, our \poly{}
+clues are different from these in several important ways. Cryptic clues follow a domain-specific
+convention in which each clue contains two components---a definition and a wordplay cipher---that
+together form a fluent but misleading phrase \citep{rozner2021decrypting}. By contrast polysemantic
+clues do not rely on any predefined structure or formal conventions: they exploit naturally occurring
+ambiguity in language, making them more representative of real-world semantic ambiguity. Although both
+polysemantic clues and puns leverage polysemy, puns are primarily designed to create humor, whereas
+polysemantic clues point to a specific solution that can serve as ground truth in the evaluation of
+language models.
+
+We use \poly{} to evaluate LLM performance on the three tasks mentioned, namely finding solutions,
+providing rationales and translating a clue while preserving its meanings. For the first task we use
+the five LLMs: LLMic \citep{badoiu2025llmic} -- the only publicly available Romanian trained LLM,
+gpt-oss-120b \citep{openai2024gpt4}, Llama-3.3-70b \citep{touvron2023llama}, Granite-4.0-small
+\citep{mishra2024granite} and Claude Opus 4.8 \citep{anthropic2026claude}. They are prompted to find
+solutions to \poly{} clues in a range of experiments with gradually more hints given to them. Hints
+start with the length of the solution, which is then complemented with the first letter of the
+solution, then the second letter, the third and the fourth.
+
+For the second task the LLMs mentioned are prompted to give a rationale for having chosen that
+solution. A human expert then evaluates and scores a sample of the rationales generated. The expert has
+over 35 years of experience with composing, publishing and solving crosswords puzzles in Romanian. The
+actual rationale of why a polysemantic clue matches a solution is quite obvious to a human expert in
+most cases. As such it is easy for a human expert to tell with a high confidence if and why a given
+solution is acceptable for a given polysemantic clue. In fact in our experiments the human expert was
+able to classify all LLM-provided rationales into three classes: poor, partially correct, and correct.
+
+For the third task we prompt the LLMs to translate clues from Romanian to English and find the solution
+on the translated clue.
+
+Our baseline dataset of clues and solutions is called \them{} and has clues with no hidden meanings
+(also called direct clues). This dataset tests base knowledge similarly to trivia datasets rather than
+using plays on words to construct riddles. The baseline dataset has a number of commonalities with
+\poly, such as being in the same language and being extracted from crosswords puzzles as well. This is
+why we introduce \them{} as a baseline dataset, rather than using some of the many datasets available in
+English, a collection of which is available at:
+\url{https://github.com/ad-freiburg/large-qa-datasets}. Our evaluation shows significantly better LLM
+performance, both in terms of solutions found, rationales given and translation, on the baseline dataset
+(\them) than on the experimental dataset (\poly).
+
+A comparison between two datasets, however, cannot by itself attribute this gap to hidden meanings: the
+datasets also differ in their answers, their sources and the style of their clues. We address this in two
+steps. First, we audit the clue types in \poly{} with a seven-way taxonomy assigned by LLM labellers. The
+audit refines the picture of the dataset: by majority vote 44\% of the clues hide a second meaning in a
+word or a phrase, while many of the others are terse, oblique definitions without a sense switch, and a
+few rely on letter play. Second, we build a matched control: for every \poly{} answer an LLM writes a
+direct, dictionary-like clue in the same sense and grammatical form, and two other LLMs verify it. We
+then let seven further open-weight LLMs solve both versions under a ladder of hints that reveal either a
+prefix or letters at random positions. The same answers turn out to be easy when clued directly
+(accuracy with a length hint rises from 9\% to 55\%), and clues with a hidden meaning gain about 11
+percentage points more from the rewording than the other clues, for every model and hint level. The
+difficulty of \poly{} therefore lies in its clues, and hidden meanings contribute to it beyond the
+crossword style.
+
+In summary this paper makes the following contributions. First, we introduce a polysemantic dataset of
+(clue, solution) records in which each clue has multiple meanings. Second, we use the dataset to
+evaluate LLM abilities to find solutions that correspond to a subtle meaning in a clue, to give a
+rationale of why a given solution matches a given clue, and to translate clues. We find that LLMs
+ability to find solutions in \poly{} is substantially below that in \them. The highest accuracy on
+\poly{} is about 77\% for gpt-oss-120b and 86\% for Claude Opus 4.8 with the most detailed level of
+hinting versus 87\% and 95\% on \them. We find that giving correct rationales is difficult in \poly{}
+for the LLMs evaluated even in those instances where the LLMs find the actual solution. Even in cases
+where the actual solution is found the highest percentage of correct rationales is about half of the
+cases versus 86--98\% in \them. Translating \poly{} clues turns out to yield a low accuracy, with
+differences in performance from \them{} going to over one order of magnitude. While the magnitude of
+the difference is insightful, the low performance of polysemantic clue translation is not surprising.
+Translating \poly{} clues with a preservation of their multiple meanings is difficult in many cases, if
+even possible, for human experts. Third, we audit the clue types of \poly{} and introduce a matched
+direct-clue control for its answers, which separates the effect of hidden meanings from that of the
+crossword style and of the answers themselves. Seven further LLMs solve 9\% of the original clues and
+55\% of the direct ones with a length hint, and the gain is 11 percentage points larger for clues with a
+hidden meaning (95\% CI 8--13). Overall, our results indicate the need for a benchmark dataset to
+enable performance measurements in time for various LLM instances and to drive further progress in this
+challenging problem.
+
+% ==========================================================================
+\section{Problem Formulation}
+\label{sec:problem}
+
+Consider an ordered set of (clue, solution) pairs $D = \{(c_i, s_i)\}_{i=1}^{N}$ with an associated
+list of hints $(h_1, \ldots, h_N)$. Solving a clue $c_i$ means mapping it and an optional hint $h_i$ to
+$s_i$. The corresponding performance measure, the \emph{solution accuracy}, is the percentage of clues
+successfully mapped to their solutions in $D$.
+
+A solver taking a clue $c_i$ (and optional hint $h_i$) and outputting the solution $s'_i$ can also
+produce a textual rationale $r_i$ explaining its choice of $s'_i$ given $c_i$ and $h_i$. A human expert
+then evaluates the quality of the rationale by assigning integer $q_i$ from a fixed scale to the tuple
+$(c_i, h_i, s'_i, r_i)$. The corresponding performance measure is then the \emph{mean rationale
+quality} which is $q_i$ averaged over tuples $(c_i, h_i, s'_i, r_i)$ in which the solver's solution
+$s'_i$ is correct: $s'_i = s_i$.
+
+We also consider a translation-based approach to solving a clue $c_i$. In this setting, the clue
+$c_i$---and optionally the associated hint $h_i$---is first translated from the source language (e.g.,
+Romanian) into a target language, yielding $c'_i$ (and $h'_i$). A solution $s'_i$ is then obtained in
+the target language and subsequently translated back into the source language. We evaluate this
+approach using the same solution-accuracy metric as in the original setting.
+
+To illustrate, consider the following actual example from \poly{} translated from Romanian to English.
+The clue $c$ is ``a burning desire'' associated with the solution $s$ being CIGARETTE. A hint $h$ may
+consist of the solution length (9) and the first three letters (i.e., the prefix) CIG. The rationale
+$r$ = ``a cigarette is something many people desire or crave, and it is burning while being consumed''
+would be assigned the highest quality value.
+
+% ==========================================================================
+\section{Related Work}
+\label{sec:related}
+
+Cryptic crossword solving has been studied as a challenging benchmark for compositional language
+understanding, combining semantic interpretation with symbolic wordplay and strict character-level
+constraints. More recently large language models have substantially improved raw clue-solving accuracy
+via prompting and chain-of-thought reasoning \citep{sadallah2025cryptic,saha2025crossword}, yet still
+struggle with solving semantically more complex cryptic crosswords. To address this reasoning-focused
+pipelines have reframed cryptic solving as a hypothesis-and-verification task, formalizing wordplay into
+executable code checked by symbolic verifiers \citep{andrews2025reasoning}, yielding improved
+correctness and interpretability. Overall prior work highlights a trade-off between fluency and rigor:
+LLMs generate plausible answers, while verification-based methods improve reliability at the cost of
+complexity, positioning cryptic crosswords as a stringent testbed for constraint-aware and compositional
+reasoning.
+
+\citet{leng2025crosswordbench} introduce CrossWordBench, a crosswords benchmark for LLMs and for large
+vision-language models (LVLMs). CrossWordBench uses pre-existing clue-solution pairs to generate puzzles
+that are then provided in textual and visual formats which can further be used to evaluate LLMs and
+LVLMs on puzzle solving. In contrast our focus is on introducing a novel benchmark with a distinctive
+type of clues, and using the benchmark to perform an in-depth evaluation of LLM capabilities to identify
+hidden meanings in the clues.
+
+\citet{xu2024pun} evaluate LLMs on their ability of recognizing, explaining, and generating puns. They
+report that models often struggle on all three tasks, though a good performance, such as explanations
+competitive with human explanations, is observed in some cases. \citet{zangari2025pun} introduce new
+datasets with puns. These are used for an LLM evaluation, which further points out the limits of current
+technology in this domain. On the other hand we address a different problem of finding and explaining
+solutions to polysemantic clues where the meaning that leads to the solution is not necessarily obvious.
+
+% ==========================================================================
+\section{The Datasets}
+\label{sec:datasets}
+
+In this section we detail our two datasets, \poly{} and \them.\footnote{Both datasets are included in
+the supplementary material.}
+
+\poly{} is the main benchmark dataset that we propose in this work. As argued in the introduction,
+\poly{} is important to evaluate the ability of LLMs to identify a hidden meaning in a short phrase,
+give a rationale that can be used to assess the LLM ability to understand the hidden meaning and perform
+a translation while preserving the multiple meanings present in the phrase at hand.
+
+As a control we introduce a baseline dataset called \them. Both datasets are in the same language and
+they are sourced from crosswords puzzles. The key difference is that \them{} clues are not
+polysemantic. \them{} is extracted from so-called thematic puzzles meant to test general knowledge. In
+\them{} clues have a clear meaning with no additional hidden meanings and no intention to trick the
+user. We call these monosemantic clues. Thus, \them{} is in fact a question-answering dataset, akin to
+trivia datasets.
+
+To construct \poly{} we parsed 897 polysemantic crosswords puzzles published in Romanian crosswords
+publications \citep{rebus,rebuselixir,rebusideal} and made available online \citep{rebusonline}.
+Polysemantic puzzles should not contain monosemantic clues, and this requirement is checked by editors
+prior to publication. We extracted 30,829 clue-solution pairs from the 897 polysemantic puzzles
+considered. Out of these we excluded from our analysis 4,645 records where the solution is a two-letter
+sequence, many of which are not proper words. A very simple example in English would be ``The limits of
+the Universe!'', with the solution UE (i.e., first and last letter of word ``Universe''). Observe how
+this relies on domain-specific rules such as looking at individual letters inside a word, which is
+beyond the scope of our work. In the rest of this paper we assume that \poly{} has 26,184 records, all
+having a solution length of 3 or greater.
+
+\them{} contains 1,172 (clue, solution) pairs obtained from 34 thematic crosswords puzzles
+\citep{rebusideal}. This excludes any records with two-letter solutions, for the same reason as in the
+case of \poly.
+
+% ==========================================================================
+\section{Evaluation \& Discussion}
+\label{sec:evaluation}
+
+In this section we empirically evaluate the proposed \poly{} benchmark using open-source large language
+models from the IBM Granite \citep{mishra2024granite}, Meta LLaMA \citep{touvron2023llama} and OpenAI
+GPT-OSS \citep{openai2024gpt4} families. Our evaluation includes the Granite-4.0-small, Llama-3.3-70b,
+and gpt-oss-120b models, covering a range of model architectures and scales (from 30 to 120 billion
+parameters). We used a hosted inference environment equipped with eight A100 80GB GPUs capable of
+serving 1,500 requests per minute using vLLM. In addition, we also used LLMic-v2-3b
+\citep{badoiu2025llmic}, the only publicly available Romanian trained LLM. For reference we ran Claude
+Opus 4.8 \citep{anthropic2026claude} a multi-lingual frontier model. For these five models we used
+greedy decoding (temperature 0).
+
+To study \emph{why} \poly{} is hard (Section~\ref{sec:control}) we additionally used seven recent
+open-weight models served through a hosted inference gateway: DeepSeek-V4.1-Flash, GLM-5.3, Muse-Spark,
+Nemotron-3-Ultra, Granite-5.0-230B (preview), Ergo and Inkling-2-Small. Most of them are reasoning
+models; we set the smallest reasoning budget that still returned reliable answers (none for
+DeepSeek-V4.1-Flash and Ergo, minimal or low for the others; Appendix~\ref{sec:appendix-control},
+Table~\ref{tab:cb-models}) and kept the endpoints' default sampling settings.
+
+% --------------------------------------------------------------------------
+\subsection{Solution Finding and Translation}
+\label{sec:solving}
+
+We designed five prompt variants to infer solutions for the clues in the benchmark dataset, out of which
+one focuses on translation. Specifically, we considered:
+\begin{itemize}
+  \item \textbf{v1}: A few-shot prompt that instructs the model to guess the solution to a given clue
+  (see Figure~\ref{fig:prompt-v1} in the appendix).
+  \item \textbf{v2}: A variant of v1 augmented with a hint specifying the number of letters in the
+  answer (see Figure~\ref{fig:prompt-v2} in the appendix).
+  \item \textbf{v3}: An extension of v2 that additionally provides a short prefix of up to four letters
+  of the correct answer (see Figure~\ref{fig:prompt-v3} in the appendix). Thus, we test four
+  sub-variants of this main prompt, each having a different length of the solution prefix given as a
+  hint in addition to the solution length.
+  \item \textbf{v4}: A chain-of-thought prompt that encourages explicit reasoning before producing an
+  answer. This variant uses the same hints as v3, and the model is instructed to reason in Romanian
+  (see Figure~\ref{fig:prompt-v4} in the appendix). Similarly to v3, we test four sub-variants of this
+  prompt.
+  \item \textbf{v5}: A chain-of-thought prompt that instructs the model to translate the clue and reason
+  in English. In this case, the hint consists of the number of letters in the Romanian answer (see
+  Figure~\ref{fig:prompt-v5} in the appendix).
+\end{itemize}
+
+Note that LLMic is a 3B-parameter model without instruction tuning or a chat template so it cannot
+follow the JSON instruction prompts above. Instead, we evaluated it with simpler few-shot completion
+prompts that carry the same three worked examples and the same hint wording as v1--v3, ending in
+``Raspuns:''; the answer is its greedy decoding based continuation up to the first newline. Since v4 and
+v5 rely on following instructions they are omitted (``--'' in the tables).
+
+\begin{table*}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \input{tables/accuracy.tex}
+  \caption{Accuracy (\%) on the \poly{} and \them{} datasets. Best per column in bold. No = no hint
+  (v1); Len = length hint (v2); Tr.\ = translate (v5).}
+  \label{tab:accuracy}
+\end{table*}
+
+For our experiments, we sampled uniformly at random 3,000 \poly{} items with answer lengths of at least
+three letters and retained all 1,148 \them{} items satisfying the same criterion. Furthermore, to
+account for Romanian diacritics and have a uniform evaluation across all models, we removed all
+diacritical marks from both gold answers and model predictions before evaluation.
+
+Table~\ref{tab:accuracy} reports the accuracy obtained on the \them{} and \poly{} benchmark datasets. For
+each prompt variant and LLM we report the solution accuracy measured as defined in the problem
+formulation. For prompt variants v3 and v4 we further vary the length of the prefix given as a hint from
+one to four letters. Furthermore, for \poly{} the average solution length is 5.24 and the median is 5.
+For \them{} the average is 4.93 and the median is 5, respectively.
+
+Looking at the results obtained on \poly{} we observe that the benchmark is highly challenging for all
+LLMs including the powerful frontier one when no hints or only the answer length are provided. In these
+conditions the accuracy remains below 10\% even for the largest model, Claude Opus 4.8, suggesting that
+current models often fail to recover the intended hidden meaning of the clues. The task remains
+difficult when short prefixes are introduced: when only the first two letters are given, gpt-oss-120b
+and Claude Opus 4.8 achieve 39.7\% and 50.7\% accuracy, respectively. The smaller models perform much
+worse in this case.
+
+We can see that accuracy improves as the prefix length increases. With the longest prefix of four
+letters in the hint the accuracy reaches 76.6\% for gpt-oss-120b and 85.6\% for Claude Opus 4.8 on
+\poly. To better understand the contribution of the hint (word length and prefix), note that 45.40\% of
+all solutions in \poly{} have no more than four letters. Thus the hint with four letters has enough
+information to uniquely identify the solution in all those cases. An additional 20.1\% of the solutions
+have a length of 5 in which case the prefix gives 80\% of the correct letters. 13.42\% of the solutions
+have a length of 6. All these cases with words of up to 6 letters, where the hint with four letters give
+two thirds of the required letters or more, add up to 78.83\% of all solutions.
+
+\begin{table*}[t]
+  \centering
+  \small
+  \input{tables/strata.tex}
+  \caption{v3 accuracy (\%) by the number of letters the hint leaves hidden. Gray: share of items in the
+  stratum at each $k$.}
+  \label{tab:strata}
+\end{table*}
+
+We further find that chain-of-thought (CoT) prompting tends to improve performance but only slightly.
+This behavior aligns with known limitations of reasoning-based prompting, where models that do not
+quickly identify a correct solution tend to generate lengthy reasoning traces (i.e., overthinking) that
+often culminate in incorrect answers \citep{sui2025stop}.
+
+In contrast the control \them{} dataset is substantially less difficult once hints are introduced,
+particularly for larger models gpt-oss-120b and Claude Opus 4.8 which achieve 87.5\% and 95.5\% accuracy
+for the longest hint. This behavior can be attributed to the fact that the clues typically have a
+single, unambiguous interpretation, enabling larger models to infer the correct solution more reliably.
+However, the smaller models like Granite-4.0-small and LLMic-v2-3B still have low accuracy.
+
+Finally, as seen in column v5 in Table~\ref{tab:accuracy}, prompting the model to translate the clues
+and reason in English yields inferior performance, indicating that cross-lingual reasoning introduces
+additional difficulty for the LLMs, even for the powerful frontier one. Comparing values in column v5,
+we observe that the translation performance on \poly{} is much lower than on \them.
+
+The particularly low accuracy on translating \poly{} clues stems not only from limitations in the LLM
+technology but also from an important characteristic of the dataset. Specifically, many polysemantic
+clues are difficult or even impossible to translate even for a human expert. Take for example a clue
+such as ``Deschise la culoare'' which can mean at the same time ``having a light color'' (more obvious)
+or ``open on a hallway'' (more subtle). The latter points to the solution UȘI (i.e., doors in English).
+This double meaning is possible in Romanian because word ``deschise'' can mean both ``light'' (referring
+to colors) and ``open''. Likewise, ``culoare'' can mean both ``color'' and ``hallways''. Clearly, this
+is very hard, if possible at all, to be translated in English while preserving both meanings. Other
+cases can be translated more easily as seen with the two examples (involving ROTOR and CIGARETTE)
+earlier in the paper.
+
+Thus, the low accuracy in polysemantic clue translation is not surprising. Despite this, we argue that
+the translation experiment presented is important to benchmark the performance compared to translating
+monosemantic clues, and to motivate future research in translating polysemantic phrases across
+languages.
+
+% --------------------------------------------------------------------------
+\subsection{Further Analysis of Model Behaviour}
+\label{sec:analysis}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/length_heatmap.pdf}
+  \caption{Accuracy (\%) by answer length and hint level for the two strongest models.}
+  \label{fig:length}
+\end{figure*}
+
+We next examine how hints affect model behavior. As shown in Table~\ref{tab:accuracy}, accuracy
+increases sharply with the number of revealed letters $k$. For example, on \poly, a four-letter hint
+improves Claude Opus 4.8's accuracy from 8.7\% to 85.6\%. To determine whether these gains reflect
+genuine clue understanding or simply a reduced search space, we stratify instances by the number of
+unrevealed letters, $|a| - k$, where $a$ is the answer. The results are summarized in
+Table~\ref{tab:strata}.
+
+Consider instances with fully revealed answers ($|a| \le k$). At $k = 4$, 44.0\% of \poly{} and 44.7\%
+of \them{} items fall into this category, making the hint itself the correct answer. As expected, Claude
+Opus 4.8 and gpt-oss-120B achieve near-perfect accuracy (97--100\%) on these items. In contrast,
+Granite-4.0-small and Llama-3.3-70B correctly reproduce the hint only 57--69\% and 64--86\% of the time,
+respectively, often generating a longer word that begins with the provided prefix. These errors reflect
+failures to follow the hint rather than failures of clue reasoning. LLMic-v2-3B copies the hint much
+more reliably, on 87\% ($k = 3$) and 94\% ($k = 4$) of fully revealed \poly{} items. However, these
+cases account for nearly all of its gains: although it reaches 43.6\% accuracy at $k = 4$, its accuracy
+drops to 4.2\% on the remaining items, the lowest among all evaluated models.
+
+Restricting evaluation to informative-hint instances ($|a| > k$) reveals how much performance depends on
+the hint itself. On \poly, accuracy at $k = 4$ drops from 85.6\% to 75.1\% for Claude Opus 4.8 and from
+76.6\% to 58.5\% for gpt-oss-120b. When three or more letters remain hidden, accuracy falls further to
+52.9\% and 46.1\%, respectively. In contrast, applying the same restriction on \them{} reduces Claude's
+performance by fewer than three percentage points, indicating that direct clues remain largely solvable
+even with no hints or partial hints. The much larger degradation on \poly{} suggests that it requires
+stronger semantic disambiguation and cannot be solved reliably from partial letter information alone,
+further underscoring the difficulty of the dataset.
+
+Figure~\ref{fig:length} further breaks down accuracy by answer length. On \poly, performance without
+prefix hints remains in the single digits across all lengths. As more letters are revealed, shorter
+answers become substantially easier, while longer answers remain challenging. For example, at $k = 4$,
+Claude Opus 4.8 solves 91\% of five-letter answers but only 34\% of answers with ten or more letters. In
+contrast, answer length has a much smaller effect on performance on \them, indicating that its clues
+remain relatively tractable even for longer answers.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/errors.pdf}
+  \caption{Share of all items that are correct or fall into each error category, per model and hint
+  level.}
+  \label{fig:errors}
+\end{figure*}
+
+To gain further insight into model failures, we categorize each incorrect prediction using the first
+applicable error type: \emph{no answer} (empty or an output that is a random string), \emph{wrong
+length} (the specified answer length is not respected), \emph{wrong prefix} (the provided letters are
+not preserved), \emph{one letter off} (edit distance one from the gold answer, considered only when the
+solution is at least two letters longer than the hint, as otherwise every incorrect completion is
+trivially one edit away), and \emph{other word, fits hint} (a completion that matches the hint but is
+not the target answer).
+
+Figure~\ref{fig:errors} shows the resulting error breakdown. We notice that hint violations dominate for
+the weaker models. Granite-4.0-small gives an answer of the wrong length on 31--53\% of \poly{} items at
+every hint level, and Llama-3.3-70B on 19--33\%. Among answered items, gpt-oss-120B and Claude Opus 4.8
+respect both the length and the prefix 92--99\% of the time. LLMic-v2-3B keeps the given prefix on
+91--100\% of items but the given length on only 17--45\% on \poly{} (19--51\% on \them): the few-shot
+completion conveys the letters, but the model does not treat the stated length as a constraint. Wrong
+length is therefore its dominant error at every hint level. An exception is Claude Opus 4.8 at v2 on
+\poly, which violates the length on 13.1\% of items, more than gpt-oss-120B (3.4\%): without letters to
+anchor it, it sometimes prefers a semantically related word of the wrong length.
+Table~\ref{tab:examples} in Appendix~\ref{sec:appendix-examples} lists examples of errors encountered
+during the evaluation.
+
+% --------------------------------------------------------------------------
+\subsection{What Makes \poly{} Hard? Clue Types and a Matched Direct-Clue Control}
+\label{sec:control}
+
+The gap between \poly{} and \them{} in Table~\ref{tab:accuracy} is not by itself evidence that
+\emph{hidden meanings} cause the difficulty. The two datasets differ in more than polysemy: they come
+from different puzzles, they have different answers, and \them{} clues are longer and encyclopedic.
+We therefore (i) audit which kinds of clues \poly{} actually contains, and (ii) build a matched control
+that keeps every \poly{} answer and replaces its clue with a direct one, so that the clue is the only
+thing that changes.
+
+\paragraph{Clue-type audit.}
+We defined seven clue types (Appendix~\ref{sec:appendix-control}, Table~\ref{tab:taxonomy}). Two of them
+carry a hidden meaning: \textsf{POLY\_WORD} (a word of the clue is used in a less obvious sense) and
+\textsf{POLY\_PHRASE} (an idiom read literally, or a phrase with a second parse). The other five do not:
+\textsf{DIRECT} (a plain definition), \textsf{INDIRECT} (a periphrasis or riddle with no sense switch),
+\textsf{WORDPLAY} (letter manipulation, usually marked by ``!''), \textsf{FRAGMENT} (the answer is part
+of a word or phrase) and \textsf{UNCLEAR}. A hidden-meaning label must name the \emph{pivot}, i.e.\ the
+word(s) of the clue that carry the second sense, and is rejected if the pivot does not occur in the clue.
+Four LLMs (DeepSeek-V4.1-Flash, GLM-5.3, Muse-Spark, Nemotron-3-Ultra) labelled all 3,000 sampled
+clues. By majority vote, 44.2\% of the clues carry a hidden meaning (32.9\% \textsf{POLY\_WORD},
+11.3\% \textsf{POLY\_PHRASE}), 35.2\% are \textsf{DIRECT} or \textsf{INDIRECT}, 4.4\% are
+\textsf{WORDPLAY}, \textsf{FRAGMENT} or \textsf{UNCLEAR}, and 16.2\% are ties
+(Table~\ref{tab:clue-types}). As a sanity check, 87\% of the clues ending in ``!'' are labelled
+\textsf{WORDPLAY}, the convention for letter play in Romanian crosswords. Agreement on whether a clue
+hides a meaning is modest (Fleiss' $\kappa = 0.26$); Nemotron-3-Ultra is an outlier, and without it
+$\kappa = 0.39$. We therefore define the hidden-meaning strata with the three agreeing labellers: a pair is
+\emph{hidden} if at least two of them assign a \textsf{POLY} label (1,394 of the 2,989 distinct pairs) and
+\emph{not hidden} if at most one does (1,456), setting aside 139 pairs whose majority label is
+\textsf{WORDPLAY}, \textsf{FRAGMENT} or \textsf{UNCLEAR}. These labels are not a human gold standard; we
+use them only to stratify, and check the results under a stricter definition below.
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \input{tables/dc_prior.tex}
+  \caption{Accuracy (\%) of the models of Table~\ref{tab:accuracy} on \poly{} clues with and without a
+  hidden meaning (v2 and v3 prompts). $^*$Only items where the hint leaves letters hidden
+  ($|a| > 4$).}
+  \label{tab:prior-hidden}
+\end{table}
+
+Table~\ref{tab:prior-hidden} shows that clues with a hidden meaning are the harder half of \poly{} for
+every model of Table~\ref{tab:accuracy}: with two revealed letters Claude Opus 4.8 solves 43.9\% of them,
+against 58.2\% of the other clues. Yet even the clues \emph{without} a hidden meaning are far harder than
+\them{} (58.2\% versus 88.3\% for Claude at $k=2$), and the two strata may also differ in their answers.
+Both observations call for a control that holds the answer fixed.
+
+\paragraph{A matched direct-clue control.}
+For each of the 2,989 distinct (clue, answer) pairs, GLM-5.3 wrote a \emph{direct} clue: a plain,
+dictionary-like definition of the same answer, in the same sense and grammatical form that the original
+clue intends, in the style of 10 hand-written direct clues used as examples. The model saw the original
+clue and the labellers' explanations only to identify that sense, and stated the word, part of speech and
+sense before writing the clue. Automatic checks enforced the form of crossword clues: 2--6 words, the same
+grammatical markers as the original (e.g.\ ``(pl.)''), the infinitive convention for verbs (``A
+\ldots''), no ``!'' or ``\ldots'', no content word reused from the original, and no word sharing the
+answer's root. Failed checks were fed back to the model for repair. Two other models
+(DeepSeek-V4.1-Flash and Muse-Spark) then verified each clue against five criteria: direct, same sense,
+same form, correct Romanian, and acceptable for the answer. Rejected clues were regenerated once with the
+verifiers' feedback. The final set has a direct clue for 2,978 pairs, 2,632 of which (88.1\%) pass both
+verifiers; direct clues average 4.8 words, against 4.4 for the originals. Examples are in
+Table~\ref{tab:dc-examples} in the appendix.
+
+All seven gateway models solved both versions of every clue, plus 282 \them{} clues of comparable length
+(at most six words, no parentheses or digits) as a human-written direct reference, \them-short. We used a
+hint ladder: the answer length alone (\emph{Len}, the v2 prompt), then $k = 1, 2, 3$ revealed letters,
+either the first $k$ (prefix, P$k$) or $k$ letters at random positions (R$k$, nested across $k$ and fixed
+per item). Revealed letters are capped at $|a|-1$ so that at least one letter is always hidden, and both
+ladders use the same mask format (e.g.\ ``O C \_ \_ \_ \_''; Figure~\ref{fig:prompt-mask}). This amounts
+to 43,729 calls per model. We compare paired accuracy with McNemar's test and summarise the role of hidden
+meaning with a difference-in-differences (DiD): the accuracy gain from the direct clue on hidden-meaning
+items minus the gain on the other items. Confidence intervals are 95\% bootstrap intervals that resample
+source puzzles ($B=2000$). Since GLM-5.3 wrote the direct clues, pooled estimates average the other six
+models.
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \input{tables/dc_did.tex}
+  \caption{Gain from the direct clue (pp) on hidden-meaning and other items, and their difference (DiD),
+  pooled over six models. Robustness: DiD on verified direct clues only (Verif.), and on items that all
+  three labellers or none of them consider hidden (3 vs 0).}
+  \label{tab:dc-did}
+\end{table}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \input{tables/dc_models.tex}
+  \caption{Accuracy (\%) on the original \poly{} clues (Orig.), on the matched direct clues for the same
+  answers (Dir.), and on 282 short human-written \them{} clues (Them.), with the length hint (Len) and
+  with two more letters revealed as a prefix (P2) or at random positions (R2). The last column is the
+  difference-in-differences with the length hint: the direct-clue gain on hidden-meaning items minus the
+  gain on the other items. $^\dagger$GLM-5.3 wrote the direct clues and is excluded from the mean.
+  Labellers also assigned the clue types.}
+  \label{tab:dc-models}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/dc_ladder.pdf}
+  \caption{Accuracy along the hint ladder, averaged over the six models that did not write the direct
+  clues, for clues with a hidden meaning (left) and without (right). Shaded bands: 95\% puzzle-clustered
+  bootstrap intervals.}
+  \label{fig:dc-ladder}
+\end{figure*}
+
+\paragraph{The same answers are easy when clued directly.}
+Rewording the clue changes accuracy by an order of magnitude (Table~\ref{tab:dc-models}): with the length
+hint, the six models solve 9.2\% of the original clues and 54.7\% of the direct clues for the same
+answers, and the gap remains large with two revealed letters (39.4\% versus 74.5\% for prefixes, 32.4\%
+versus 70.0\% for random letters). The difference is significant for every model and condition (McNemar
+$p < 0.001$). The direct clues are not unusually easy: they are close to, and slightly above, the
+human-written \them-short clues (45.2\% with the length hint). The difficulty of \poly{} thus lies in its
+clues, not in its answers.
+
+
+\paragraph{Hidden meanings add difficulty beyond the crossword style.}
+Clues without a hidden meaning already gain 41 points from the direct rewording with the length hint
+(12.1\% to 53.0\%; Figure~\ref{fig:dc-ladder}): terse, oblique crossword phrasing is itself a large
+source of difficulty. Clues with a hidden meaning gain 11 points more (6.5\% to 58.0\%; DiD 10.6~pp,
+95\% CI [8.0, 13.1]). Their answers are, if anything, slightly \emph{easier} once clued directly, so
+their lower accuracy on the originals comes from the clue. The DiD is between 9.5 and 14.6~pp at every
+step of the ladder (Table~\ref{tab:dc-did}) and positive for every model at every step; its interval
+excludes zero in all 49 model--hint combinations but one (Nemotron-3-Ultra with the length hint: 2.9~pp,
+CI [$-0.6$, 6.4]; Appendix Figure~\ref{fig:dc-did}). It is not an artefact of models solving clues they
+labelled: with the length hint it is 13.2~pp for the two labelling solvers and 9.2~pp [6.7, 11.8] for the
+four models that took no part in labelling. It is also robust to the definition of the strata and to the quality of the
+direct clues: 9.1--14.0~pp on verified clues only, 9.9--15.3~pp on answers of at least four letters,
+and 13.6--20.6~pp when comparing clues that all three labellers consider hidden with clues none of them
+does. Finally, GLM-5.3 does not favour its own clues: its advantage over the mean of the other six is
++3.1~pp on its direct clues, +1.6~pp on \them-short and +2.0~pp on the original clues.
+
+\paragraph{Hints help less when they are not a prefix.}
+At the same number of revealed letters, random positions help less than a prefix: 5.2--10.9~pp less on the
+original clues and 3.8--6.4~pp less on the direct clues. A prefix lets a model complete a word it already
+has in mind, which matters most when the clue itself does not point to the answer. As more letters are
+revealed the gap between original and direct clues narrows (from 45.5~pp with the length hint to 24.7~pp
+at P3 and 30.8~pp at R3), consistent with letters partly substituting for understanding the clue. With
+the length hint alone, most wrong answers to the original clues are words of the right length (66--71\% of
+items), not format violations (21\%): the models commit to a wrong reading rather than fail the task.
+
+% --------------------------------------------------------------------------
+\subsection{Evaluating Rationales for Solutions}
+\label{sec:rationales}
+
+So far we reported the LLM solution accuracy on the two datasets with various levels of hinting,
+including the case with translation. Note that more informative hints limit the space of possible
+solutions significantly and thus may reduce the need to discover a hidden meaning in the clue. Thus in
+this section we present results of an additional investigation where we instructed the LLMs to provide a
+rationale for their solutions which a human expert then rated. To make computing the rationale quality
+tractable we limit the considerations only to cases where the LLM produced a correct solution.
+
+The score scale used by the human was integers from 0 to 5 as follows. A score of 0 or 1 (category
+\emph{poor}) reflects that the rationale has no or little match with the actual reason why the solution
+is correct. A score of 2 or 3, grouped together into the \emph{partially-correct} category, indicates a
+partial match of the rationale given with the actual reason. Scores 4 and 5, grouped into the
+\emph{correct} category, indicate a good and very good rationale provided by the LLM.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/rationale_scores.pdf}
+  \caption{Rationale scores for \them{} baseline (left) and \poly{} (right), measured on records where
+  LLMs give correct solutions. High-quality rationales convincingly dominate in the \them{} baseline,
+  whereas performance on \poly{} suffers.}
+  \label{fig:rationales}
+\end{figure*}
+
+Figure~\ref{fig:rationales} summarizes the results as a histogram of scores for each dataset and each
+LLM. The x-axis is the rationale quality on the scale 0--5. For each LLM the percentage on the y-axis for
+a given score on the x-axis is the percentage of cases with that score. The left histogram is for the
+baseline \them{} dataset. All LLMs give very good rationales in a majority of the cases. The percentage
+of records with a maximum score (i.e., score 5) is 95\% for gpt-oss-120b, 93\% for Llama-3.3-70b and
+83\% for Granite-4.0-small. Records with a score of either 4 or 5 (good and very good rationales) add up
+to 98\% for gpt-oss-120b, 96\% for Llama-3.3-70b and 86\% for Granite-4.0-small.
+
+The right histogram in Figure~\ref{fig:rationales} shows the distribution of scores for \poly{} dataset.
+Here all LLMs frequently have lower rationale scores. To illustrate gpt-oss-120b model gives very good
+rationales (score 5) only in 49\% of cases, compared to 95\% for the \them{} dataset. Model
+Llama-3.3-70b gives a very good rationale in 43\% of cases in \poly, compared to 93\% in \them. The
+rationales obtained with model Granite-4.0-small receive a maximum score in 25\% of cases in \poly,
+versus 83\% in the \them{} dataset.
+
+Furthermore, the score of 0 (very poor rationale) is the case for 29\% of all records with gpt-oss-120b
+in use, 34\% of all records with Llama-3.3-70b, and 51\% of all records with Granite-4.0-small. Very
+poor or poor rationales (score 0 or 1) correspond to 35\% of cases with gpt-oss-120b, 41\% of cases with
+Llama-3.3-70b, and 60\% of cases with Granite-4.0-small. In summary all three LLMs provide good rationale
+for their solutions for the baseline dataset but have lower rationale scores in the \poly{} dataset.
+
+% ==========================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+In this work we introduced \poly, a benchmark dataset of polysemantic crossword clues used to evaluate
+LLM performance on understanding hidden meanings in short phrases. Unlike standard question-answering
+benchmarks \poly{} challenges LLMs to identify a subtle, non-obvious interpretation of a clue while
+ignoring a more obvious but misleading one. We evaluated five LLMs including a multi-lingual frontier
+model by evaluating solution accuracy, the quality of generated rationales, and their capacity to
+translate polysemantic clues while preserving all intended meanings. Our results show that LLMs can find
+solutions to clues, give rationales and translate clues with a much higher accuracy for monosemantic
+(i.e., with a single meaning) clues as compared to polysemantic clues.
+
+A clue-type audit and a matched control show where this difficulty comes from. When each \poly{} clue is
+replaced by a direct definition of the same answer, seven further LLMs go from 9\% to 55\% accuracy with
+a length hint, so the answers themselves are not what makes \poly{} hard. Part of the difficulty comes
+from the terse, oblique style that all crossword clues share, but clues that hide a second meaning are
+harder still: they gain about 11 percentage points more from a direct rewording, for every model and at
+every hint level. Revealing letters narrows the gap but does not close it, and letters at random
+positions help less than a prefix, which suggests that models partly complete words from their letters
+instead of reading the clue. The audit also shows that \poly{} mixes clues with and without a hidden
+meaning. Its clue-type labels allow the benchmark to be reported per type, and a human validation of
+these labels is the next step towards a curated, fully polysemantic subset.
+
+As more powerful LLMs are developed our \poly{}
+dataset will continue serving as a measure of LLMs being able to find solutions to polysemantic clues,
+translate polysemantic clues in a new language while preserving their multiple meanings, and explain
+their output, a step towards explainable AI.
+
+% ==========================================================================
+% ACL requires an unnumbered Limitations section after the conclusion; it does not count towards the
+% page limit. This holds the ICLR draft's Section 6 ("Current Shortcomings and Future Work") verbatim.
+% TODO (FIXES.md, Tier 0): expand into a full Limitations section and add an Ethics Statement.
+\section*{Limitations}
+
+The results presented above demonstrate interesting insights into LLM's use of hidden meanings in
+crosswords clues. They invite follow-up research addressing the current shortcomings. For instance, we
+used only a single self-selected expert and the datasets were in a single language. The expert scored
+the rationales in a specific order with no consideration of priming effects. Future work will address
+these shortcomings as well as consider using LLMs for high-quality translation of short phrases with
+hidden meanings such as crosswords clues in \poly{} to other languages. Finally, the low solution
+accuracy of LLMs on crosswords clues with hidden meanings can possibly be used as a proxy of their
+polysemantic quality which may enable procedural content generation of high-quality polysemantic clues.
+
+The analysis of Section~\ref{sec:control} rests on LLM judgements that no human has yet checked. The clue
+types were assigned by LLMs whose agreement is modest ($\kappa = 0.39$ for the three labellers we use),
+so the hidden-meaning strata are noisy; such noise would, if anything, shrink the difference between the
+strata. The direct clues were written by one LLM and verified by two others; 11.9\% of the pairs did not
+pass both verifiers, and the check that a clue does not give away its answer is a heuristic. The results
+are robust to keeping verified clues only and to a stricter definition of the strata, but a human
+validation of a sample of labels and direct clues is the natural next step. Finally, the gateway models
+were run with their default sampling settings, and some of them are preview releases.
+
+\section*{AI Use Statement}
+
+LLMs play three roles in this work. First, they are the systems under evaluation (Section~\ref{sec:evaluation}).
+Second, they are research instruments: LLMs assigned the clue types, wrote the direct control clues and
+verified them (Section~\ref{sec:control} and Appendix~\ref{sec:appendix-control}). We treat these outputs
+as research data rather than ground truth; they have not yet been validated by humans, and we discuss the
+consequences under Limitations. The prompts, model versions and settings are given in the appendix.
+Third, we used an AI coding assistant (Claude Code) to write and debug the code for the experiments and
+the analysis, to draft parts of the text (in particular Section~\ref{sec:control}, Appendix~\ref{sec:appendix-control}
+and the corresponding passages of the abstract, introduction and conclusions), and for language editing
+and grammar correction. The authors reviewed all AI-generated code and text and take full responsibility
+for the final content of this work.
+
+\bibliography{custom}
+
+% ==========================================================================
+\appendix
+
+\section{Prompts}
+\label{sec:appendix-prompts}
+
+In this section, we present the prompts used in our experiments.
+
+\begin{figure*}[p]
+\begin{promptbox}
+You are an expert at solving crossword puzzles. Given a clue in Romanian (i.e., a short definition) you
+will provide the answer to that clue.
+
+\smallskip
+Rules:\\
+- The answer to the given clue must be in Romanian.\\
+- The clue definition may have multiple meanings and you must select the most likely answer.\\
+- Do not translate verbatim the clue definition in English.\\
+- You must analyze carefuly the clue to determine the most likely meaning for your answer.\\
+- Provide the rationale behind your answer.\\
+- Format the response as a JSON object with the following structure.\\
+\json{\fence{}json \{"answer": "<your answer here>", "rationale": "<your rationale here>"\} \fence{}}
+
+\smallskip
+Use the following examples to learn your task better.
+
+\smallskip
+Example 1: CLUE: Prins asupra faptului ANSWER: \json{\fence{}json \{"answer": "OCUPAT", "rationale":
+"Prins asupra faptului inseamna ca persoana respectiva era ocupata cu o anumita activitate la momentul
+respectiv. Deci, OCUPAT este cel mai probabil raspuns."\} \fence{}}
+
+\smallskip
+Example 2: CLUE: Marcată de o purtare abuzivă ANSWER: \json{\fence{}json \{"answer": "ROASA",
+"rationale": "De exemplu, purtarea abuziva a unei perechi de pantofi implica a uzura pronuntata a
+pantofilor. Roasa inseamna uzat sau uzura."\} \fence{}}
+
+\smallskip
+Example 3: CLUE: Unitate de morărit ANSWER: \json{\fence{}json \{"answer": "SAC", "rationale":
+"Activitatea de morărit implica macinarea graului in faina. De obicei, faina rezultata este pusa intr-un
+SAC."\} \fence{}}
+
+\smallskip
+CLUE: \ph{clue text}\\
+ANSWER:
+\end{promptbox}
+\caption{Prompt version v1. Few-shots examples and no additional hints provided.}
+\label{fig:prompt-v1}
+\end{figure*}
+
+\begin{figure*}[p]
+\begin{promptbox}
+You are an expert at solving crossword puzzles. Given a clue in Romanian (i.e., a short definition) you
+will provide the answer to that clue. As a hint, you are given the number of letters that the answer
+must have.
+
+\smallskip
+Rules:\\
+- The answer to the given clue must be in Romanian.\\
+- The length of your answer must match the number given as hint.\\
+- Do not use abbreviations.\\
+- The clue definition may have multiple meanings and you must select the most likely answer.\\
+- Do not translate verbatim the clue definition in English.\\
+- You must analyze carefuly the clue to determine the most likely meaning for your answer.\\
+- Provide the rationale behind your answer.\\
+- Format the response as a JSON object with the following structure.\\
+\json{\fence{}json \{"answer": "<your answer here>", "rationale": "<your rationale here>"\} \fence{}}
+
+\smallskip
+Use the following examples to learn your task better.
+
+\smallskip
+Example 1: CLUE: Prins asupra faptului HINT: 6 ANSWER: \json{\fence{}json \{"answer": "OCUPAT",
+"rationale": "Prins asupra faptului inseamna ca persoana respectiva era ocupata cu o anumita activitate
+la momentul respectiv. Deci, OCUPAT este raspunsul corect pentru ca are 6 litere."\} \fence{}}
+
+\smallskip
+Example 2: CLUE: Marcată de o purtare abuzivă HINT: 5 ANSWER: \json{\fence{}json \{"answer": "ROASA",
+"rationale": "De exemplu, purtarea abuziva a unei perechi de pantofi implica a uzura pronuntata a
+pantofilor. ROASA inseamna uzat sau uzura. Mai mult, ROASA este raspunsul corect pentru ca are 5
+litere."\} \fence{}}
+
+\smallskip
+Example 3: CLUE: Unitate de morărit HINT: 3 ANSWER: \json{\fence{}json \{"answer": "SAC", "rationale":
+"Activitatea de morărit implica macinarea graului in faina. De obicei, faina rezultata este pusa intr-un
+SAC iar cuvantul SAC are 3 litere."\} \fence{}}
+
+\smallskip
+CLUE: \ph{clue text}\\
+HINT: \ph{number of letters in answer}\\
+ANSWER:
+\end{promptbox}
+\caption{Prompt version v2. Few-shots examples and the number of letters provided as additional hint.}
+\label{fig:prompt-v2}
+\end{figure*}
+
+% NOTE: the ICLR draft's Figure 6 (v3) repeated the v2 prompt verbatim. The text below is the actual v3
+% prompt, INSTRUCTION_V3 in src/crosswords/clues_ro.py.
+\begin{figure*}[p]
+\begin{promptbox}
+You are an expert at solving crossword puzzles. Given a clue in Romanian (i.e., a short definition) you
+will provide the answer to that clue. As a hint, you are given the number of letters that the answer
+must have and the letters the answer must start with.
+
+\smallskip
+Rules:\\
+- The answer to the given clue must be in Romanian.\\
+- The answer must have the number letters given as hint and must start with the letters given as
+hint.\\
+- Do not use abbreviations.\\
+- The clue definition may have multiple meanings and you must select the most likely answer.\\
+- Do not translate verbatim the clue definition in English.\\
+- You must analyze carefuly the clue to determine the most likely meaning for your answer.\\
+- Provide the rationale behind your answer.\\
+- Format the response as a JSON object with the following structure.\\
+\json{\fence{}json \{"answer": "<your answer here>", "rationale": "<your rationale here>"\} \fence{}}
+
+\smallskip
+Use the following examples to learn your task better.
+
+\smallskip
+Example 1: CLUE: Prins asupra faptului HINT: Raspunsul are 6 litere si incepe cu OC ANSWER:
+\json{\fence{}json \{"answer": "OCUPAT", "rationale": "Prins asupra faptului inseamna ca persoana respectiva
+era ocupata cu o anumita activitate la momentul respectiv. Deci, OCUPAT este raspunsul corect pentru ca
+are 6 litere si incepe cu OC."\} \fence{}}
+
+\smallskip
+Example 2: CLUE: Marcată de o purtare abuzivă HINT: Raspunsul are 5 litere si incepe cu RO ANSWER:
+\json{\fence{}json \{"answer": "ROASA", "rationale": "De exemplu, purtarea abuziva a unei perechi de pantofi
+implica a uzura pronuntata a pantofilor. ROASA inseamna uzat sau uzura. Mai mult, ROASA este raspunsul
+corect pentru ca are 5 litere si incepe cu RO."\} \fence{}}
+
+\smallskip
+Example 3: CLUE: Unitate de morărit HINT: Raspunsul are 3 litere si incepe cu SA ANSWER:
+\json{\fence{}json \{"answer": "SAC", "rationale": "Activitatea de morărit implica macinarea graului in
+faina. De obicei, faina rezultata este pusa intr-un SAC iar cuvantul SAC are 3 litere si incepe cu
+SA."\} \fence{}}
+
+\smallskip
+CLUE: \ph{clue text}\\
+HINT: Raspunsul are \ph{number of letters} litere si incepe cu \ph{prefix text}\\
+ANSWER:
+\end{promptbox}
+\caption{Prompt version v3. Few-shots examples as well as the number of letters and the prefix provided
+as additional hints.}
+\label{fig:prompt-v3}
+\end{figure*}
+
+\begin{figure*}[p]
+\begin{promptbox}
+You are an expert at solving crossword puzzles. Given a clue in Romanian (i.e., a short definition) you
+will provide the answer to that clue. As a hint, you are given the number of letters that the answer
+must have and the letters the answer must start with. You must use both hints to find the answer. You
+must also think step by step and provide the rationale behind your answer, explaining how you used the
+hints to find the answer.
+
+\smallskip
+Rules:\\
+- The answer to the given clue must be in Romanian.\\
+- The answer must have the number letters given as hint and must start with the letters given as
+hint.\\
+- Do not use abbreviations.\\
+- The clue definition may have multiple meanings and you must select the most likely answer.\\
+- Do not translate verbatim the clue definition in English.\\
+- You must analyze carefuly the clue to determine the most likely meaning for your answer.\\
+- Provide the rationale behind your answer, explaining how you used the hints to find the answer.
+
+\smallskip
+\#\# When thinking step by step, you should first analyze the clue and provide a list of possible
+answers that match the clue definition, without using the hints. Then, you should use the hints to
+narrow down the list of possible answers and find the most likely answer. Finally, you should provide
+the rationale behind your answer, explaining how you used the hints to find the answer.\\
+\#\# Mark your thinking process with the following tags: \json{<think> ** your thoughts **
+</think>}\\
+\#\# Your final answer should be the one that best matches the clue definition and satisfies the
+hints.\\
+\#\# Wrap your final answer between square brackets like this: [your final answer here]
+
+\smallskip
+CLUE: \ph{clue text}\\
+HINT: Raspunsul are \ph{number of letters} litere si incepe cu \ph{prefix text}
+\end{promptbox}
+\caption{Prompt version v4. Chain-of-Thought prompting without translating the clue in English with
+hints.}
+\label{fig:prompt-v4}
+\end{figure*}
+
+\begin{figure*}[p]
+\begin{promptbox}
+You are an expert at solving crossword puzzles. Given a clue in Romanian (i.e., a short definition) you
+will provide the answer to that clue. You must also think step by step and provide the rationale behind
+your answer. You will be given a single hint that states the number of letters that the answer must
+have.
+
+\smallskip
+Rules:\\
+- The clue definition may have multiple meanings and you must select the most likely answer.\\
+- You must translate the clue definition in English and reason in English.\\
+- You must analyze carefuly the clue to determine the most likely meaning for your answer.\\
+- Do not use abbreviations.\\
+- Provide the rationale behind your answer, explaining how you found the answer.\\
+- Finally, you must provide the answer in Romanian, wrapped between square brackets like this: [your
+final answer here].
+
+\smallskip
+\#\# When thinking step by step, you should first analyze the clue and provide a list of possible
+answers that match the clue definition, without using the hints. Then, you should use the hints to
+narrow down the list of possible answers and find the most likely answer. Finally, you should provide
+the rationale behind your answer, explaining how you used the hints to find the answer.\\
+\#\# When you generate the possible candidates, you should generate them in English, even if the final
+answer must be in Romanian. This is to ensure that you can reason about the meaning of the clue and the
+possible answers in a more precise way, without being limited by your Romanian vocabulary. After you
+have generated the possible candidates in English, you can then translate them to Romanian and check
+which ones satisfy the hint about the number of letters. Finally, you can select the most likely answer
+in Romanian and provide the rationale behind it.\\
+\#\# Mark your thinking process with the following tags: \json{<think> ** your thoughts **
+</think>}\\
+\#\# Your final answer should be the one that best matches the clue definition and satisfies the
+hints.\\
+\#\# Wrap your final answer between square brackets like this: [your final answer here]
+
+\smallskip
+CLUE: \ph{clue text} HINT: The answer has \ph{number of letters} letters.
+\end{promptbox}
+\caption{Prompt version v5. Chain-of-Thought prompting with translating the clue in English.}
+\label{fig:prompt-v5}
+\end{figure*}
+
+\clearpage
+\section{Error Examples}
+\label{sec:appendix-examples}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \input{tables/examples.tex}
+  \caption{Wrong answers at v3 $k{=}2$ on \poly, sampled at random per error category.}
+  \label{tab:examples}
+\end{table*}
+
+\clearpage
+\section{Clue Types and the Direct-Clue Control}
+\label{sec:appendix-control}
+
+This appendix gives the details of Section~\ref{sec:control}: the clue taxonomy
+(Table~\ref{tab:taxonomy}) and its label distribution (Table~\ref{tab:clue-types}), the gateway models
+(Table~\ref{tab:cb-models}), example direct clues (Table~\ref{tab:dc-examples}), the per-model
+difference-in-differences (Figure~\ref{fig:dc-did}) and the solving prompt with letter masks
+(Figure~\ref{fig:prompt-mask}).
+
+\paragraph{Labelling.}
+Each labeller received the clue and its answer, a definition of each type, and eight worked examples
+whose answers are not in the sample. It returned the type, the pivot, the surface and the intended sense
+of the pivot, a short explanation, the form of the answer and a confidence. Responses that broke the
+format, or whose pivot does not occur in the clue (ignoring diacritics), were sent back with the reason
+for up to three attempts in total. DeepSeek-V4.1-Flash, run with minimal reasoning, gave no answer on 155 hard pairs;
+these were relabelled with reasoning turned off.
+
+\paragraph{Generating and verifying direct clues.}
+Besides the original clue, the generator received the three labellers' explanations of how the clue
+leads to the answer (they can disagree), and it had to state the answer with diacritics, its part of
+speech and form, and the intended sense before writing the clue. Clues failing the automatic checks
+listed in Section~\ref{sec:control} were sent back with the reason, for up to four attempts. In the first
+round, 2,844 of the 2,989 pairs received a clue that passed the checks; 2,520 of these were accepted by
+DeepSeek-V4.1-Flash and 2,270 by Muse-Spark. The 827 pairs that were rejected by either verifier or had
+no clue were regenerated once with the verifiers' objections, and the new clues were verified again.
+
+\begin{table*}[t]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}p{2.4cm}p{6.5cm}p{6.2cm}@{}}
+  \toprule
+  Label & Definition & Example (clue $\rightarrow$ answer) \\
+  \midrule
+  \multicolumn{3}{@{}l}{\textit{Hidden meaning}} \\
+  \textsf{POLY\_WORD} & One or more words of the clue are used in a less obvious sense: polysemy,
+  homonymy, a common word that is also a name, a word re-analysed through derivation. &
+  \textit{Timpul negativ} $\rightarrow$ \textsc{geros}: \textit{timp} is ``time'' but also ``weather'';
+  sub-zero weather is \textit{geros}, ``frosty''. \\
+  \textsf{POLY\_PHRASE} & The second meaning lives in a multi-word unit: an idiom read literally (or a
+  literal phrase read as an idiom), or a phrase structure that allows a second parse. &
+  \textit{Pierduți din vedere} $\rightarrow$ \textsc{orbi}: the idiom means ``neglected''; read
+  literally, ``those who lost their sight'' are \textit{orbi}, ``the blind''. \\
+  \multicolumn{3}{@{}l}{\textit{No hidden meaning}} \\
+  \textsf{DIRECT} & A plain definition; the obvious reading leads to the answer. &
+  \textit{A se deplasa prin apa} $\rightarrow$ \textsc{inota}, ``to swim''. \\
+  \textsf{INDIRECT} & Oblique (periphrasis, metaphor, example, association, riddle), but no word or
+  phrase switches between two senses. &
+  \textit{A comunica de la mare distanță} $\rightarrow$ \textsc{tipa}, ``to shout''. \\
+  \textsf{WORDPLAY} & The answer is obtained by manipulating letters or word forms of the clue (hidden
+  word, reversal, first/last/middle letters). Often marked by ``!''. &
+  \textit{Introducere în ergonomie!} $\rightarrow$ \textsc{erg}, the first letters of
+  \textit{ergonomie}. \\
+  \textsf{FRAGMENT} & The answer is not a standalone word (part of a word or phrase, a prefix, a
+  truncated form). &
+  \textit{Praf de îndulcit} $\rightarrow$ \textsc{tos}, from \textit{zahăr tos}, ``granulated
+  sugar''. \\
+  \textsf{UNCLEAR} & The link from clue to answer cannot be reconstructed, or the pair looks erroneous. &
+  \textit{Un punct central} $\rightarrow$ \textsc{ori}. \\
+  \bottomrule
+  \end{tabular}
+  \caption{Clue taxonomy used for the audit. A \textsf{POLY} label must name the pivot word(s), copied
+  from the clue; grammatical markers such as ``(pl.)'' are hints, not wordplay.}
+  \label{tab:taxonomy}
+\end{table*}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \input{tables/dc_clue_types.tex}
+  \caption{Clue-type distribution (\% of the 3,000 sampled clues) per labeller (DS: DeepSeek-V4.1-Flash,
+  Nem.: Nemotron-3-Ultra) and by majority vote (Maj.; Tie: no majority).}
+  \label{tab:clue-types}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lll}
+  \toprule
+  Model & Reasoning & Role \\
+  \midrule
+  DeepSeek-V4.1-Flash & none\textsuperscript{a} & label, verify, solve \\
+  GLM-5.3 & low & label, generate, solve \\
+  Muse-Spark & minimal & label, verify, solve \\
+  Nemotron-3-Ultra & default & label, solve \\
+  Granite-5.0-230B\textsuperscript{c} & low & solve \\
+  Ergo & none & solve \\
+  Inkling-2-Small & minimal\textsuperscript{b} & solve \\
+  \bottomrule
+  \end{tabular}
+  \caption{Gateway models and reasoning settings. \textsuperscript{a}Minimal for labelling.
+  \textsuperscript{b}Up to 12,000 output tokens; 8,192 for the other models.
+  \textsuperscript{c}Preview release.}
+  \label{tab:cb-models}
+\end{table}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \input{tables/dc_examples.tex}
+  \caption{Original \poly{} clues and the direct clues written for the same answers (all pass both
+  verifiers). The last column gives how many of the three labellers see a hidden meaning.}
+  \label{tab:dc-examples}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/dc_did.pdf}
+  \caption{Difference-in-differences (pp) per model and pooled, with 95\% puzzle-clustered bootstrap
+  intervals, for the length hint and for two revealed letters as a prefix or at random positions.
+  Pooled: mean over the six models that did not write the direct clues; labellers: DeepSeek-V4.1-Flash
+  and Muse-Spark; independent: the other four.}
+  \label{fig:dc-did}
+\end{figure*}
+
+\begin{figure*}[t]
+\begin{promptbox}
+You are an expert at solving crossword puzzles. Given a clue in Romanian (i.e., a short definition) you
+will provide the answer to that clue. As a hint, you are given the number of letters that the answer
+must have and some of its letters at their positions; an underscore \_ marks an unknown letter.
+
+\smallskip
+Rules:\\
+- The answer to the given clue must be in Romanian.\\
+- The answer must have the number of letters given as hint and must have the given letters at the
+given positions.\\
+- Do not use abbreviations.\\
+- The clue definition may have multiple meanings and you must select the most likely answer.\\
+- Do not translate verbatim the clue definition in English.\\
+- You must analyze carefuly the clue to determine the most likely meaning for your answer.\\
+- Provide the rationale behind your answer.\\
+- Format the response as a JSON object with the following structure.\\
+\json{\fence{}json \{"answer": "<your answer here>", "rationale": "<your rationale here>"\} \fence{}}
+
+\smallskip
+Use the following examples to learn your task better.
+
+\smallskip
+Example 1: CLUE: Prins asupra faptului HINT: Raspunsul are 6 litere: O C \_ \_ \_ \_ ANSWER:
+\json{\fence{}json \{"answer": "OCUPAT", "rationale": "Prins asupra faptului inseamna ca persoana
+respectiva era ocupata cu o anumita activitate la momentul respectiv. Deci, OCUPAT este raspunsul corect
+pentru ca are 6 litere si se potriveste cu O C \_ \_ \_ \_."\} \fence{}}
+
+\smallskip
+Example 2: CLUE: Marcată de o purtare abuzivă HINT: Raspunsul are 5 litere: R O \_ \_ \_ ANSWER:
+\json{\fence{}json \{"answer": "ROASA", \ldots\} \fence{}}
+
+\smallskip
+Example 3: CLUE: Unitate de morărit HINT: Raspunsul are 3 litere: S A \_ ANSWER:
+\json{\fence{}json \{"answer": "SAC", \ldots\} \fence{}}
+
+\smallskip
+CLUE: \ph{clue text}\\
+HINT: Raspunsul are \ph{number of letters} litere: \ph{mask}\\
+ANSWER:
+\end{promptbox}
+\caption{Solving prompt with letter masks (shown for P2). The examples' masks follow the condition: e.g.\
+for R2 they are ``\_ C U \_ \_ \_'', ``\_ \_ A S \_'' and ``\_ A C''. The Len condition uses the v2
+prompt (Figure~\ref{fig:prompt-v2}).}
+\label{fig:prompt-mask}
+\end{figure*}
+
+\end{document}

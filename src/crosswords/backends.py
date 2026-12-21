@@ -51,6 +51,9 @@ def _has_vllm() -> bool:
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "configs"
 RITS_CONFIG = CONFIG_DIR / "rits_models.json"
 FRONTIER_CONFIG = CONFIG_DIR / "frontier_models.json"
+# CurveBender (CB) litellm gateway. Same litellm path as the frontier models, but
+# its records name their own credential variables (base_url_env / token_env).
+CB_CONFIG = CONFIG_DIR / "cb_models.json"
 LOCAL_CONFIG = CONFIG_DIR / "local_models.json"
 
 _TRAILING_COMMAS_RE = re.compile(r",(\s*[}\]])")
@@ -109,9 +112,12 @@ ModelConfigs = tuple[
 
 def available_models() -> ModelConfigs:
     """Return the (rits, frontier, local) model config dicts."""
+    # CB models share the litellm path with the frontier models, so they are
+    # merged into that dict; each record says which env vars hold its gateway.
+    litellm_models = {**load_model_config(FRONTIER_CONFIG), **load_model_config(CB_CONFIG)}
     return (
         load_model_config(RITS_CONFIG),
-        load_model_config(FRONTIER_CONFIG),
+        litellm_models,
         load_model_config(LOCAL_CONFIG),
     )
 
@@ -128,7 +134,7 @@ def print_models() -> None:
     else:
         print("  (none configured)")
 
-    print(f"\nFrontier models via litellm gateway ({FRONTIER_CONFIG}):")
+    print(f"\nModels via litellm gateways ({FRONTIER_CONFIG.name}, {CB_CONFIG.name}):")
     if frontier_models:
         for name, record in frontier_models.items():
             print(f"  {name:24s} {record['model_id']:44s} {record.get('provider', '')}")
@@ -231,8 +237,9 @@ def build_backend(model_id: str, max_tokens: int = 4096) -> Backend:
             )
 
     # --- litellm gateway path ------------------------------------------------
+    record = frontier_models.get(model_id, {})
     if model_id in frontier_models:
-        litellm_model = frontier_models[model_id]["model_id"]
+        litellm_model = record["model_id"]
     elif "/" in model_id:
         litellm_model = model_id
     else:
@@ -244,16 +251,20 @@ def build_backend(model_id: str, max_tokens: int = 4096) -> Backend:
             "(e.g. openai/gpt-5.5). Use --list_models to see the full list."
         )
 
-    base_url = os.getenv("ANTHROPIC_BASE_URL")
-    api_key = os.getenv("ANTHROPIC_AUTH_TOKEN")
+    # Which gateway: the default (frontier) one, or the one a record names, e.g.
+    # the CB gateway in configs/cb_models.json.
+    base_url_env = record.get("base_url_env", "ANTHROPIC_BASE_URL")
+    token_env = record.get("token_env", "ANTHROPIC_AUTH_TOKEN")
+    base_url = os.getenv(base_url_env)
+    api_key = os.getenv(token_env)
     if not base_url:
         raise RuntimeError(
-            "ANTHROPIC_BASE_URL is not set. It must point at the litellm "
+            f"{base_url_env} is not set. It must point at the litellm "
             "gateway. Add it to your .env file."
         )
     if not api_key:
         raise RuntimeError(
-            "ANTHROPIC_AUTH_TOKEN is not set. It is the litellm gateway API "
+            f"{token_env} is not set. It is the litellm gateway API "
             "key. Add it to your .env file."
         )
 
@@ -264,5 +275,8 @@ def build_backend(model_id: str, max_tokens: int = 4096) -> Backend:
     # positive, litellm does receive them.
     model_options["api_base"] = base_url.rstrip("/")
     model_options["api_key"] = api_key
+    # Per-model extras from the config record, e.g. {"reasoning_effort": "low"}
+    # for reasoning models whose default thinking budget runs away.
+    model_options.update(record.get("model_options", {}))
 
     return LiteLLMBackend(model_id=litellm_model, model_options=model_options)

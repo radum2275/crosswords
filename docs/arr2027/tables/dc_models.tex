@@ -1,0 +1,19 @@
+\begin{tabular}{lrrrrrrrrrc}
+\toprule
+ & \multicolumn{3}{c}{Len} & \multicolumn{3}{c}{P2} & \multicolumn{3}{c}{R2} & DiD, Len \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-11}
+Model & Orig. & Dir. & Them. & Orig. & Dir. & Them. & Orig. & Dir. & Them. & pp [95\% CI] \\
+\midrule
+\multicolumn{11}{l}{\textit{Labellers}} \\
+\quad DeepSeek-V4.1-Flash & 5.6 & 51.6 & 38.9 & 32.7 & 76.3 & 72.1 & 24.4 & 69.9 & 63.9 & 10.6 [6.6, 14.8] \\
+\quad Muse-Spark & 20.0 & 77.1 & 69.6 & 66.2 & 92.4 & 87.9 & 61.7 & 92.0 & 88.6 & 15.9 [12.0, 19.9] \\
+\quad GLM-5.3$^\dagger$ & 11.2 & 57.8 & 46.8 & 46.0 & 77.7 & 72.1 & 41.7 & 78.1 & 68.2 & 13.3 [9.6, 17.3] \\
+\multicolumn{11}{l}{\textit{Independent}} \\
+\quad Nemotron-3-Ultra & 2.5 & 34.6 & 23.9 & 21.8 & 58.2 & 51.1 & 13.3 & 50.1 & 45.7 & 2.9 [-0.6, 6.4] \\
+\quad Granite-5.0-230B & 4.2 & 36.0 & 27.5 & 19.0 & 51.7 & 43.2 & 16.5 & 50.2 & 45.4 & 7.0 [3.4, 10.5] \\
+\quad Ergo & 6.5 & 53.7 & 45.0 & 34.5 & 77.8 & 74.6 & 23.4 & 67.9 & 63.9 & 11.8 [8.1, 15.6] \\
+\quad Inkling-2-Small & 16.3 & 75.1 & 66.4 & 62.2 & 90.6 & 87.1 & 54.9 & 89.6 & 85.4 & 15.3 [11.5, 19.1] \\
+\midrule
+Mean of 6 (excl.\ GLM) & 9.2 & 54.7 & 45.2 & 39.4 & 74.5 & 69.3 & 32.4 & 70.0 & 65.5 & 10.6 [8.0, 13.1] \\
+\bottomrule
+\end{tabular}

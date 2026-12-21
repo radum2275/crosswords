@@ -1,0 +1,102 @@
+[
+  {
+    "name": "cb-deepseek-v4.1-flash",
+    "model_id": "openai/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "backend": "litellm",
+    "provider": "cb",
+    "base_url_env": "CB_BASE_URL",
+    "token_env": "CB_AUTH_TOKEN",
+    "model_options": {
+      "reasoning_effort": "minimal",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "cb-deepseek-v4.1-flash-noreason",
+    "model_id": "openai/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "backend": "litellm",
+    "provider": "cb",
+    "base_url_env": "CB_BASE_URL",
+    "token_env": "CB_AUTH_TOKEN",
+    "model_options": {
+      "reasoning_effort": "none",
+      "timeout": 300
+    },
+    "note": "Fallback for items where reasoning_effort=minimal exhausts max_tokens."
+  },
+  {
+    "name": "cb-glm-5.3",
+    "model_id": "openai/rits/zai-org/glm-5-3",
+    "backend": "litellm",
+    "provider": "cb",
+    "base_url_env": "CB_BASE_URL",
+    "token_env": "CB_AUTH_TOKEN",
+    "model_options": {
+      "reasoning_effort": "low",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "cb-nemotron-3-ultra",
+    "model_id": "openai/rits/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+    "backend": "litellm",
+    "provider": "cb",
+    "base_url_env": "CB_BASE_URL",
+    "token_env": "CB_AUTH_TOKEN",
+    "note": "Leave reasoning_effort unset: the default answers without reasoning; \"low\" makes it reason until max_tokens.",
+    "model_options": {
+      "timeout": 300
+    }
+  },
+  {
+    "name": "cb-muse-spark",
+    "model_id": "openai/rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+    "backend": "litellm",
+    "provider": "cb",
+    "base_url_env": "CB_BASE_URL",
+    "token_env": "CB_AUTH_TOKEN",
+    "model_options": {
+      "reasoning_effort": "minimal",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "cb-granite-5.0-230b",
+    "model_id": "openai/rits/ibm-research/granite-5.0-230b-preview-r261008a",
+    "backend": "litellm",
+    "provider": "cb",
+    "base_url_env": "CB_BASE_URL",
+    "token_env": "CB_AUTH_TOKEN",
+    "model_options": {
+      "timeout": 300,
+      "reasoning_effort": "low"
+    },
+    "note": "\"low\": ~560 reasoning tokens, reliable."
+  },
+  {
+    "name": "cb-ergo",
+    "model_id": "openai/rits/Amazon-FMR/Ergo",
+    "backend": "litellm",
+    "provider": "cb",
+    "base_url_env": "CB_BASE_URL",
+    "token_env": "CB_AUTH_TOKEN",
+    "model_options": {
+      "timeout": 300,
+      "reasoning_effort": "none"
+    },
+    "note": "reasoning_effort \"low\" runs to max_tokens; default fails ~23% of calls; \"none\" is reliable."
+  },
+  {
+    "name": "cb-inkling-2-small",
+    "model_id": "openai/rits/thinkingmachines/Inkling-2-Small",
+    "backend": "litellm",
+    "provider": "cb",
+    "base_url_env": "CB_BASE_URL",
+    "token_env": "CB_AUTH_TOKEN",
+    "model_options": {
+      "timeout": 300,
+      "reasoning_effort": "minimal"
+    },
+    "note": "Reasoning cannot be turned off (\"none\" still ~2.7k tokens); \"minimal\" ~1.8k."
+  }
+]
