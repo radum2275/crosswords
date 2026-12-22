@@ -5,9 +5,15 @@
 # which is shown the clue AND its answer, to say whether that is so for each
 # (clue, answer) pair and to name the word(s) carrying the hidden sense.
 #
-# Categories (see CATEGORIES): two polysemy classes (POLY_WORD, POLY_PHRASE) and
-# four non-polysemy classes (DIRECT, INDIRECT, WORDPLAY, FRAGMENT) plus UNCLEAR.
-# hidden_meaning is True exactly for the POLY_* classes.
+# Two taxonomies (--taxonomy):
+#   v1 (CATEGORIES): POLY_WORD, POLY_PHRASE (hidden meaning) vs DIRECT, INDIRECT, WORDPLAY, FRAGMENT,
+#      UNCLEAR. hidden_meaning is True exactly for the POLY_* classes.
+#   v2 (CATEGORIES_V2, docs/arr2027/taxonomy.tex): the first question is whether the clue misleads.
+#      Hidden meaning: LEXICAL (a word or expression -- in the clue or the answer itself -- has two
+#      senses; v1's POLY_WORD + POLY_PHRASE) or CONTEXTUAL (the whole description has two readings).
+#      No hidden meaning: DIRECT or OBLIQUE (roundabout but transparent). v1's INDIRECT is split
+#      between CONTEXTUAL and OBLIQUE. Form-based: WORDPLAY, FRAGMENT, UNCLEAR. Each label also carries
+#      a misdirection strength 0-2.
 #
 # Labels are produced per *distinct* (clue, answer) pair; the sample file can
 # repeat a pair, and every row gets its pair's label at analysis time.
@@ -135,6 +141,113 @@ CLUE: {{clue_text}}
 ANSWER: {{answer_text}} ({{num_letters}} letters)
 """
 
+CATEGORIES_V2 = {
+    "LEXICAL": True,
+    "CONTEXTUAL": True,
+    "DIRECT": False,
+    "OBLIQUE": False,
+    "WORDPLAY": False,
+    "FRAGMENT": False,
+    "UNCLEAR": False,
+}
+GROUP_V2 = {"LEXICAL": "hidden", "CONTEXTUAL": "hidden", "DIRECT": "plain", "OBLIQUE": "plain",
+            "WORDPLAY": "form", "FRAGMENT": "form", "UNCLEAR": "form"}
+
+INSTRUCTION_CLASSIFY_V2 = """
+You are an expert in Romanian crosswords ("rebus") and Romanian lexical semantics.
+You are given a Romanian crossword clue together with its correct answer. Your task is NOT to solve it,
+but to analyse HOW the clue leads to the answer, and in particular whether the clue MISLEADS: whether its
+obvious reading points the solver away from the answer.
+
+Classify the (clue, answer) pair into exactly one category, applying the first step that fits:
+1. You cannot reconstruct how the clue leads to the answer, or the pair looks erroneous -> UNCLEAR.
+2. The answer is built from letters or word forms of the clue (hidden word, reversal, first/last/middle
+   letters, half of a word; often marked by "!") -> WORDPLAY. The answer is not a standalone word (a
+   piece of a word or phrase, a prefix, a truncated form) -> FRAGMENT.
+3. Read the clue naively. If a competent solver's FIRST interpretation already points to the meaning of
+   the answer, there is NO hidden meaning:
+   - DIRECT: a plain definition or synonym.
+   - OBLIQUE: roundabout but transparent (periphrasis, transparent metaphor, example, association,
+     encyclopedic hint). It needs knowledge or inference, but nothing in it misleads.
+4. Otherwise the clue misleads, and it has a HIDDEN MEANING:
+   - LEXICAL: a word or expression has two senses and the answer needs the less obvious one (polysemy,
+     homonymy, an idiom read literally or a literal phrase read as an idiom, a common word that is also a
+     name). The pivot is usually in the clue; it can also be the answer word itself, when the clue reads
+     plainly but defines a less common sense of the answer.
+   - CONTEXTUAL: no word changes its sense, but the clue as a whole has two readings: its natural reading
+     evokes a different scene, domain or referent than the intended one (a riddle-like description, a
+     re-parse of the clue's structure).
+
+Fields:
+- pivot: for LEXICAL only, the word(s) carrying the two senses, copied verbatim from the clue, or the
+  answer word if the second sense belongs to the answer. Empty otherwise.
+- pivot_location: "clue" or "answer" for LEXICAL, empty otherwise.
+- pivot_span: "word" or "expression" for LEXICAL, empty otherwise.
+- surface_reading: what the clue seems to mean on a naive reading (English). Required for LEXICAL and
+  CONTEXTUAL.
+- intended_reading: the reading that leads to the answer (English). Required for LEXICAL and CONTEXTUAL.
+- misdirection: 0 = none (the obvious reading leads to the answer); 1 = mild (the obvious reading points
+  elsewhere, but the intended one is close at hand); 2 = strong (the obvious reading is natural and
+  clearly points elsewhere). LEXICAL and CONTEXTUAL need 1 or 2; DIRECT and OBLIQUE need 0.
+- answer_form: lemma | inflected | proper_name | abbreviation | multiword | fragment | other.
+- confidence: 3 = certain, 2 = probable, 1 = guess.
+Judge the clue as written. Markers like "(pl.)", "(sg.)", "(fem.)", "(2 cuv.)" are grammatical hints,
+not wordplay.
+
+Answer with a single JSON code block and nothing else:
+
+```json
+{
+  "category": "<one category>",
+  "pivot": "<pivot or empty>",
+  "pivot_location": "<clue | answer | empty>",
+  "pivot_span": "<word | expression | empty>",
+  "surface_reading": "<English, or empty>",
+  "intended_reading": "<English, or empty>",
+  "misdirection": <0, 1 or 2>,
+  "explanation": "<at most two sentences, English: how the clue leads to the answer>",
+  "answer_form": "<answer form>",
+  "confidence": <1, 2 or 3>
+}
+```
+
+Examples (clue -> answer: analysis):
+
+1. "Adâncit în mină" -> RID
+{"category": "LEXICAL", "pivot": "mină", "pivot_location": "clue", "pivot_span": "word", "surface_reading": "something dug deep in a mine", "intended_reading": "something deepened in one's facial expression (mină = facial expression)", "misdirection": 2, "explanation": "A wrinkle (rid) deepens in one's facial expression, not in a mine.", "answer_form": "lemma", "confidence": 3}
+
+2. "Omul care se bucură când este legat" -> EREDE
+{"category": "LEXICAL", "pivot": "legat", "pivot_location": "clue", "pivot_span": "word", "surface_reading": "a man who is happy when tied up", "intended_reading": "a man who is happy when there is a legacy (noun 'legat')", "misdirection": 2, "explanation": "An heir (erede) rejoices at a bequest.", "answer_form": "lemma", "confidence": 3}
+
+3. "Fenomen din fotbalul nostru, devenit general" -> IORDANESCU
+{"category": "LEXICAL", "pivot": "general", "pivot_location": "clue", "pivot_span": "word", "surface_reading": "a football phenomenon that became widespread", "intended_reading": "a football figure who became an army general", "misdirection": 2, "explanation": "Anghel Iordănescu, a football figure who became a general.", "answer_form": "proper_name", "confidence": 3}
+
+4. "Responsabil cu mersul lumii" -> PICIOR
+{"category": "LEXICAL", "pivot": "mersul lumii", "pivot_location": "clue", "pivot_span": "expression", "surface_reading": "responsible for the way the world goes", "intended_reading": "responsible for people's walking", "misdirection": 2, "explanation": "The idiom is read literally: the leg (picior) is responsible for walking.", "answer_form": "lemma", "confidence": 3}
+
+5. "Deosebit de bună" -> REA
+{"category": "LEXICAL", "pivot": "Deosebit de", "pivot_location": "clue", "pivot_span": "expression", "surface_reading": "extremely good", "intended_reading": "different from good", "misdirection": 2, "explanation": "'Deosebit de' read as 'different from' gives the opposite of good: rea.", "answer_form": "inflected", "confidence": 3}
+
+6. "Intrare cu chei potrivite" -> BROASCA
+{"category": "LEXICAL", "pivot": "BROASCA", "pivot_location": "answer", "pivot_span": "word", "surface_reading": "a lock or door opened by matching keys", "intended_reading": "the answer word in its less common sense: broască = door lock (usually 'frog')", "misdirection": 1, "explanation": "The clue plainly describes a lock; the misdirection lies in the answer, whose usual sense is 'frog'.", "answer_form": "lemma", "confidence": 2}
+
+7. "Restanțier la proba orală" -> MUT
+{"category": "CONTEXTUAL", "pivot": "", "pivot_location": "", "pivot_span": "", "surface_reading": "a student who failed the oral exam", "intended_reading": "someone who 'fails' at speaking: a mute person", "misdirection": 2, "explanation": "No word changes sense; the exam scene is reinterpreted as an inability to speak.", "answer_form": "lemma", "confidence": 3}
+
+8. "Imagini nocturne care au parte de o interpretare la lumina zilei" -> VIS
+{"category": "OBLIQUE", "pivot": "", "pivot_location": "", "pivot_span": "", "surface_reading": "", "intended_reading": "", "misdirection": 0, "explanation": "A transparent periphrasis: night images that are interpreted the next day are dreams.", "answer_form": "lemma", "confidence": 3}
+
+9. "Un bărbat lipsit de modestie" -> AROGANT
+{"category": "DIRECT", "pivot": "", "pivot_location": "", "pivot_span": "", "surface_reading": "", "intended_reading": "", "misdirection": 0, "explanation": "A plain definition: a man lacking modesty is arrogant.", "answer_form": "lemma", "confidence": 3}
+
+10. "Unitate centralizată!" -> ITA
+{"category": "WORDPLAY", "pivot": "", "pivot_location": "", "pivot_span": "", "surface_reading": "", "intended_reading": "", "misdirection": 1, "explanation": "The '!' signals letter play: the central letters of 'unITAte'.", "answer_form": "fragment", "confidence": 3}
+
+Now analyse this pair.
+CLUE: {{clue_text}}
+ANSWER: {{answer_text}} ({{num_letters}} letters)
+"""
+
 
 def fold(s: str) -> str:
     """Lowercase, strip diacritics and punctuation, collapse spaces (for pivot matching)."""
@@ -177,6 +290,47 @@ def check_label(text: str, clue: str) -> tuple[bool, str]:
     return True, ""
 
 
+def check_label_v2(text: str, clue: str, answer: str) -> tuple[bool, str]:
+    """Validate one v2 response; return (ok, reason). The reason is fed back on repair."""
+    try:
+        d = parse_response(text)
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return False, "the response must be a single valid JSON code block"
+    if not isinstance(d, dict):
+        return False, "the JSON must be an object"
+    cat = d.get("category")
+    if cat not in CATEGORIES_V2:
+        return False, f"category must be one of {', '.join(CATEGORIES_V2)}"
+    if d.get("answer_form") not in ANSWER_FORMS:
+        return False, f"answer_form must be one of {', '.join(sorted(ANSWER_FORMS))}"
+    if d.get("confidence") not in (1, 2, 3, "1", "2", "3"):
+        return False, "confidence must be 1, 2 or 3"
+    if d.get("misdirection") not in (0, 1, 2, "0", "1", "2"):
+        return False, "misdirection must be 0, 1 or 2"
+    mis = int(d["misdirection"])
+    if CATEGORIES_V2[cat]:
+        if mis == 0:
+            return False, f"{cat} is a hidden-meaning category, so misdirection must be 1 or 2"
+        if not str(d.get("surface_reading") or "").strip() or not str(d.get("intended_reading") or "").strip():
+            return False, f"{cat} requires both surface_reading and intended_reading"
+    elif cat in ("DIRECT", "OBLIQUE") and mis != 0:
+        return False, f"{cat} has no hidden meaning, so misdirection must be 0 (or choose a hidden-meaning category)"
+    if cat == "LEXICAL":
+        pivot = str(d.get("pivot") or "").strip()
+        loc = d.get("pivot_location")
+        if not pivot:
+            return False, "LEXICAL requires a pivot"
+        if loc not in ("clue", "answer"):
+            return False, "pivot_location must be 'clue' or 'answer' for LEXICAL"
+        if d.get("pivot_span") not in ("word", "expression"):
+            return False, "pivot_span must be 'word' or 'expression' for LEXICAL"
+        if loc == "clue" and fold(pivot) not in fold(clue):
+            return False, f"the pivot '{pivot}' does not occur in the clue; copy it verbatim"
+        if loc == "answer" and fold(pivot).replace(" ", "") != fold(answer).replace(" ", ""):
+            return False, "with pivot_location 'answer', the pivot must be the answer word itself"
+    return True, ""
+
+
 def load_items(path: str) -> list[dict[str, Any]]:
     """Distinct (clue, answer) pairs from a dataset file, in first-seen order."""
     data = load_json_utf8_relaxed(path)
@@ -205,7 +359,7 @@ def load_done(path: str) -> dict[tuple[str, str], dict[str, Any]]:
     return done
 
 
-async def classify_all(items, backend, model_name, out_path, concurrency, loop_budget):
+async def classify_all(items, backend, model_name, out_path, concurrency, loop_budget, taxonomy="v1"):
     sem = asyncio.Semaphore(concurrency)
     lock = asyncio.Lock()
     counts = {"OK": 0, "FAIL": 0, "ERROR": 0}
@@ -218,13 +372,20 @@ async def classify_all(items, backend, model_name, out_path, concurrency, loop_b
                   "status": "FAIL"}
         async with sem:
             try:
-                req = check(
-                    "The response must be one JSON block with a valid category, answer_form, "
-                    "confidence, and for POLY_* a pivot copied verbatim from the clue.",
-                    validation_fn=simple_validate(lambda s: check_label(s, clue)),
-                )
+                if taxonomy == "v2":
+                    req = check(
+                        "The response must be one JSON block with a valid category, answer_form, confidence "
+                        "and misdirection, and for LEXICAL a pivot copied from the clue or equal to the answer.",
+                        validation_fn=simple_validate(lambda s: check_label_v2(s, clue, answer)),
+                    )
+                else:
+                    req = check(
+                        "The response must be one JSON block with a valid category, answer_form, "
+                        "confidence, and for POLY_* a pivot copied verbatim from the clue.",
+                        validation_fn=simple_validate(lambda s: check_label(s, clue)),
+                    )
                 out = await mfuncs.ainstruct(
-                    INSTRUCTION_CLASSIFY,
+                    INSTRUCTION_CLASSIFY_V2 if taxonomy == "v2" else INSTRUCTION_CLASSIFY,
                     context=SimpleContext(),
                     backend=backend,
                     requirements=[req],
@@ -238,7 +399,13 @@ async def classify_all(items, backend, model_name, out_path, concurrency, loop_b
                 if out.success:
                     d = parse_response(text)
                     d["confidence"] = int(d["confidence"])
-                    d["hidden_meaning"] = CATEGORIES[d["category"]]
+                    if taxonomy == "v2":
+                        d["misdirection"] = int(d["misdirection"])
+                        d["hidden_meaning"] = CATEGORIES_V2[d["category"]]
+                        d["group"] = GROUP_V2[d["category"]]
+                        d["taxonomy"] = "v2"
+                    else:
+                        d["hidden_meaning"] = CATEGORIES[d["category"]]
                     record.update(d)
                     record["status"] = "OK"
                 else:
@@ -274,6 +441,9 @@ def main():
     ap.add_argument("--retry_failed_of", type=str, default=None,
                     help="a labels .jsonl: only classify the pairs that have no OK record in it "
                          "(e.g. to re-run one model's failures with a different config)")
+    ap.add_argument("--taxonomy", choices=["v1", "v2"], default="v1",
+                    help="v1: POLY_WORD/POLY_PHRASE/INDIRECT...; v2: LEXICAL/CONTEXTUAL/OBLIQUE... "
+                         "(docs/arr2027/taxonomy.tex)")
     ap.add_argument("--list_models", action="store_true")
     args = ap.parse_args()
 
@@ -300,7 +470,7 @@ def main():
     backend = throttle_backend(build_backend(args.model_id, max_tokens=args.max_tokens),
                                RateLimiter(args.rate_limit))
     counts = asyncio.run(classify_all(todo, backend, args.model_id, out_path,
-                                      args.concurrency, args.loop_budget))
+                                      args.concurrency, args.loop_budget, args.taxonomy))
     print(f"{args.model_id}: finished {counts} -> {out_path}")
 
 

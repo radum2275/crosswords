@@ -1,0 +1,702 @@
+[
+ {
+  "pilot_id": 1,
+  "clue": "Niște binecuvântări după răsărit",
+  "answer": "LANURI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/cuttie.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 2,
+  "clue": "Premisă pentru alegeri independente",
+  "answer": "LATITUDINE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/zaharicale.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 3,
+  "clue": "Indicatoare de dezvoltare",
+  "answer": "CRESTERI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/tura-vura.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 4,
+  "clue": "Peseapsă corporală primită de la părinți",
+  "answer": "TARA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-4/js/kemang.js",
+  "v1_consensus": "POLY_PHRASE"
+ },
+ {
+  "pilot_id": 5,
+  "clue": "Simple personaje",
+  "answer": "EROI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/dozari.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 6,
+  "clue": "Aleși pe sprânceană",
+  "answer": "LAMEME-RIT+SE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/mda.js",
+  "v1_consensus": "UNCLEAR"
+ },
+ {
+  "pilot_id": 7,
+  "clue": "Obiect de tracțiune pentru o perche de bidivii (pl.)",
+  "answer": "OISTI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-gazea-1/js/LBR-42.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 8,
+  "clue": "Prins la mijloc în geopolitica baltică",
+  "answer": "LETON",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-9/js/gand-bun.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 9,
+  "clue": "Vin... fără apă",
+  "answer": "SECI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/hai-noroc.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 10,
+  "clue": "Lăsat baltă pe munte",
+  "answer": "TAU",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/bambilici.js",
+  "v1_consensus": "POLY_PHRASE"
+ },
+ {
+  "pilot_id": 11,
+  "clue": "Expresia distanţei... până la un punct",
+  "answer": "ACOLO",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/zexe.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 12,
+  "clue": "Spirit de turmă (pl.)",
+  "answer": "OIERI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/workshop.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 13,
+  "clue": "Trecut în rezervă după o evoluție terminată",
+  "answer": "RETRAS",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-gazea-1/js/RID-5-6.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 14,
+  "clue": "Nelipsitul premierilor în fața publicului",
+  "answer": "TRAC",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-4/js/er-bocan.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 15,
+  "clue": "Scriere greşită",
+  "answer": "NEREGULA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/zabava.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 16,
+  "clue": "Studiu... recompensat, ca încercare, cu patru puncte",
+  "answer": "ESEU",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/procent.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 17,
+  "clue": "Pedeapsă cu suspendare",
+  "answer": "SPANZURARE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/magice.js",
+  "v1_consensus": "POLY_PHRASE"
+ },
+ {
+  "pilot_id": 18,
+  "clue": "Expresia distanţei minime",
+  "answer": "AICI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/ultimul-gong.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 19,
+  "clue": "Participant la succesiunea coroanei",
+  "answer": "RAM",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/hacking.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 20,
+  "clue": "Mai... mare",
+  "answer": "ABITIR",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-9/js/peroratii.js",
+  "v1_consensus": "WORDPLAY"
+ },
+ {
+  "pilot_id": 21,
+  "clue": "Prezențe imaginare în mintea unor cheflii",
+  "answer": "ABURI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-4/js/bumerang.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 22,
+  "clue": "Ocupată cu pregătirea mesei",
+  "answer": "OALA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/cinci-fix.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 23,
+  "clue": "Zestrea unei întreprinderi",
+  "answer": "UTILARE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/tangaj.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 24,
+  "clue": "Înaintaş spaniol",
+  "answer": "IBERIC",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/centum.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 25,
+  "clue": "Spațiu de expunere",
+  "answer": "NISA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/vouchere2.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 26,
+  "clue": "Bărbat prin apropiere, într-un aspect zonal",
+  "answer": "IST",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-9/js/divagatii.js",
+  "v1_consensus": "FRAGMENT"
+ },
+ {
+  "pilot_id": 27,
+  "clue": "I-au ieșit vorbe cu puțin timp în urmă",
+  "answer": "PREOPINENT",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/vitralii.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 28,
+  "clue": "A se relaxa după o cursă nautică",
+  "answer": "PLUTI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/scorneli.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 29,
+  "clue": "Tip cu creştere aleasă",
+  "answer": "URIAS",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/tur-6.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 30,
+  "clue": "Cuprinși de soarele deșertului",
+  "answer": "TORIZI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-4/js/zoom-c.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 31,
+  "clue": "Un fel",
+  "answer": "GEN",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/greu-de-dezlegat-11.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 32,
+  "clue": "Strânge banii... cu sudoare",
+  "answer": "CIORAP",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/hobby-46.js",
+  "v1_consensus": "POLY_PHRASE"
+ },
+ {
+  "pilot_id": 33,
+  "clue": "Un sediu pentru destinaţii diverse",
+  "answer": "OFICIU",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/katoomba.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 34,
+  "clue": "Trecut prin zona puterii",
+  "answer": "ATON",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/zigzag-2.js",
+  "v1_consensus": "UNCLEAR"
+ },
+ {
+  "pilot_id": 35,
+  "clue": "Acordă o numire oficială",
+  "answer": "NASI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/circumferinte.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 36,
+  "clue": "Chemare în sprijin",
+  "answer": "SOS",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-guinea-1/js/QUOKKA.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 37,
+  "clue": "Un registru completat la școala de antrenori (fig.)",
+  "answer": "TACTIC",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/rockies.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 38,
+  "clue": "Asigură zgomotos comanda luminoasă",
+  "answer": "ORGA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/patru-culori.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 39,
+  "clue": "Luat de la genunchi în jos",
+  "answer": "FLUIER",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/irizatie.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 40,
+  "clue": "Înscris nominal",
+  "answer": "CITACEEACDM",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/waggawagga.js",
+  "v1_consensus": "UNCLEAR"
+ },
+ {
+  "pilot_id": 41,
+  "clue": "Constatare nedorită după vizita hoților",
+  "answer": "DAUNA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-gazea-1/js/RID-5-2.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 42,
+  "clue": "Prima care începe numărătoarea",
+  "answer": "UNA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/quartet.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 43,
+  "clue": "Decoraţii la modă în comuna primitivă (sing.)",
+  "answer": "RAURAT",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/spre-inaltimi.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 44,
+  "clue": "O chestie care te luminează",
+  "answer": "BEC",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/abyssus.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 45,
+  "clue": "Un reper de răsunet în activitatea campionilor",
+  "answer": "IMN",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/bobarnace.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 46,
+  "clue": "Solutia constructiva a iesirii definitive... din criza",
+  "answer": "RUINAT",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/face-banii.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 47,
+  "clue": "Scop îndeplinit",
+  "answer": "ATINS",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/dezacorduri.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 48,
+  "clue": "Victime într-un târg necinstit",
+  "answer": "NAIVI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-gazea-2/js/CRYPTO-W1.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 49,
+  "clue": "Negru pregătit cu artă",
+  "answer": "ONIX",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-9/js/yellow-puncture.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 50,
+  "clue": "Poate fi substituit de asemenea",
+  "answer": "ATARE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/tim-tam.js",
+  "v1_consensus": "POLY_PHRASE"
+ },
+ {
+  "pilot_id": 51,
+  "clue": "Înscris de la început pentru păstrarea egalităţii (var.)",
+  "answer": "ISO",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/evrika.js",
+  "v1_consensus": "FRAGMENT"
+ },
+ {
+  "pilot_id": 52,
+  "clue": "Specialitate de tobă",
+  "answer": "TAMBUR",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/xerografii.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 53,
+  "clue": "A obține permisul de trecere",
+  "answer": "REUSI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/douafiguri.js",
+  "v1_consensus": "POLY_PHRASE"
+ },
+ {
+  "pilot_id": 54,
+  "clue": "Atac la persoană",
+  "answer": "MISTOCARIE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-4/js/outback.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 55,
+  "clue": "Tratat la camera de gardă",
+  "answer": "ARESTAT",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/hobby-40.js",
+  "v1_consensus": "POLY_PHRASE"
+ },
+ {
+  "pilot_id": 56,
+  "clue": "Circulaţia pe drumuri lăturalnice (pl.)",
+  "answer": "ABATERI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/tangaj.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 57,
+  "clue": "Întors pentru a termina de pregătit friptura",
+  "answer": "ROTISOR",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/toowong.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 58,
+  "clue": "Daţi la spate",
+  "answer": "POSTERIORI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/greu-de-dezlegat-12.js",
+  "v1_consensus": "POLY_PHRASE"
+ },
+ {
+  "pilot_id": 59,
+  "clue": "Lideri de prestigiu",
+  "answer": "AITABACHERE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/mirateai.js",
+  "v1_consensus": "WORDPLAY"
+ },
+ {
+  "pilot_id": 60,
+  "clue": "Program susținut de dansatori amatori",
+  "answer": "BAL",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-gazea-2/js/GIUVAIERE.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 61,
+  "clue": "O figură de neuitat",
+  "answer": "ACRA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/song.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 62,
+  "clue": "A lucra încrucişat",
+  "answer": "TESE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/gazel.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 63,
+  "clue": "Apreciat mod de prezentare",
+  "answer": "PREGNANT",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/napa-valley.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 64,
+  "clue": "Rezultat după altoire",
+  "answer": "LIP",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/tatuaje.js",
+  "v1_consensus": "FRAGMENT"
+ },
+ {
+  "pilot_id": 65,
+  "clue": "Ţinte astronomice",
+  "answer": "STELE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/ponturi.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 66,
+  "clue": "Aflată în bună stare",
+  "answer": "LENEVIE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/modem.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 67,
+  "clue": "Formație sportivă solidă care intră în teren",
+  "answer": "LOT",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/neume.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 68,
+  "clue": "A veni din expediție!",
+  "answer": "ITI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/xilolit.js",
+  "v1_consensus": "WORDPLAY"
+ },
+ {
+  "pilot_id": 69,
+  "clue": "Om de treabă în felul lui",
+  "answer": "SALARIAT",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/dogme.js",
+  "v1_consensus": "POLY_PHRASE"
+ },
+ {
+  "pilot_id": 70,
+  "clue": "Cerberi pentru oameni păcătoşi",
+  "answer": "DRACI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/tandem.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 71,
+  "clue": "Animale... cu spumă la gură",
+  "answer": "TAPI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/tur-9.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 72,
+  "clue": "O lume într-o carte",
+  "answer": "ATLAS",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/ghesefturi.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 73,
+  "clue": "Suferind de spondiloză cervicală",
+  "answer": "ATLAS",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/revers.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 74,
+  "clue": "Numarul de luni",
+  "answer": "DOISPREZECE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/numar-de-numar.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 75,
+  "clue": "Baza de antrenament a formației feroviare",
+  "answer": "SINA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-4/js/er-placheta4.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 76,
+  "clue": "Adevăruri incontestabile",
+  "answer": "PURE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/quintet.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 77,
+  "clue": "Măsură contra abuzului",
+  "answer": "RESTRICTIE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/sclipiri.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 78,
+  "clue": "Condiție acceptată cu multă ușurință",
+  "answer": "LEJERITATE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/ghidusii.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 79,
+  "clue": "Opresc jocul de table",
+  "answer": "NITURI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/hai-la-joc.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 80,
+  "clue": "Zgomot produs de fiare",
+  "answer": "URLET",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/hobby-42.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 81,
+  "clue": "A fierbe cu capacul pus",
+  "answer": "MOCNI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/fluaj.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 82,
+  "clue": "Izvor natural cu apă rece",
+  "answer": "NOR",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/isoane.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 83,
+  "clue": "Susținător predilect al crucii cu brațele îndoite",
+  "answer": "NAZIST",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/procent.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 84,
+  "clue": "Ajunse în opoziție",
+  "answer": "RATATE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/croaziera-37.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 85,
+  "clue": "Nota zero la purtare",
+  "answer": "NECUVIINTA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/nove.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 86,
+  "clue": "Operația împărțirii",
+  "answer": "SECTIONARE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/xenisme.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 87,
+  "clue": "Mobilă pentru orice apartament",
+  "answer": "USA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-4/js/er-autorii.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 88,
+  "clue": "Socotită toată viața",
+  "answer": "ETATE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/stop-cadru.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 89,
+  "clue": "O completare la garderobă",
+  "answer": "PETIC",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/conlucrari.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 90,
+  "clue": "Esență de prune",
+  "answer": "POM",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/knock-down.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 91,
+  "clue": "Supliment pentru mărirea capacității de transport (pl.)",
+  "answer": "ATASE",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/scotties.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 92,
+  "clue": "Papa în lumea nouă (pl.)",
+  "answer": "TATI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-guinea-1/js/BUCKLEBOO.js",
+  "v1_consensus": "POLY_WORD"
+ },
+ {
+  "pilot_id": 93,
+  "clue": "Mine închise în deşert",
+  "answer": "ARAPESTI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-2/js/groggy.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 94,
+  "clue": "Albit de trudă",
+  "answer": "MORAR",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/woofer.js",
+  "v1_consensus": "INDIRECT"
+ },
+ {
+  "pilot_id": 95,
+  "clue": "Executaţi foc cu foc (sing.)",
+  "answer": "ERETIC",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/kilt.js",
+  "v1_consensus": "POLY_PHRASE"
+ },
+ {
+  "pilot_id": 96,
+  "clue": "Specialităţi marinăreşti",
+  "answer": "TARII",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/corecturi.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 97,
+  "clue": "Puse în retortă!",
+  "answer": "TOR",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii-3/js/xenolite.js",
+  "v1_consensus": "WORDPLAY"
+ },
+ {
+  "pilot_id": 98,
+  "clue": "Nu suferă nicio atingere",
+  "answer": "IREAL",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/hobby-54.js",
+  "v1_consensus": "TIE"
+ },
+ {
+  "pilot_id": 99,
+  "clue": "O formă de viaţă",
+  "answer": "TRAI",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/greu-de-dezlegat-27.js",
+  "v1_consensus": "DIRECT"
+ },
+ {
+  "pilot_id": 100,
+  "clue": "Una cu câinele la plimbare",
+  "answer": "LESA",
+  "filePath": "/home/adi/workspace/rebus/careuri-definitii/js/codex.js",
+  "v1_consensus": "INDIRECT"
+ }
+]
